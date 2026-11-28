@@ -247,7 +247,7 @@ class ClinicalPresenter(
                 labs.size,
                 episodes.size,
             ),
-            note = context.getString(R.string.clinical_note),
+            note = "",
         )
     }
 
@@ -344,7 +344,6 @@ class ClinicalPresenter(
             ),
             saveLabel = context.getString(R.string.clinical_save),
             deleteLabel = if (med != null) context.getString(R.string.clinical_delete) else null,
-            note = context.getString(R.string.clinical_medication_note),
             canLogDose = med != null,
         )
     }
@@ -397,7 +396,6 @@ class ClinicalPresenter(
             } else {
                 null
             },
-            note = context.getString(R.string.clinical_symptom_note),
         )
     }
 
@@ -448,7 +446,6 @@ class ClinicalPresenter(
             ),
             saveLabel = context.getString(R.string.clinical_save),
             deleteLabel = if (lab != null) context.getString(R.string.clinical_delete) else null,
-            note = context.getString(R.string.clinical_lab_note),
         )
     }
 
@@ -909,16 +906,16 @@ class ClinicalPresenter(
             consistencyBedValue = consistency.bedtimeSdMinutes?.let(::duration) ?: dash(),
             consistencyWakeLabel = context.getString(R.string.clinical_sleep_wake_sd),
             consistencyWakeValue = consistency.wakeSdMinutes?.let(::duration) ?: dash(),
-            consistencyNote = context.getString(R.string.clinical_sleep_consistency_note),
+            consistencyNote = "",
             nights = rows,
             stages = stageRows,
-            stagesNote = context.getString(R.string.clinical_sleep_stages_note),
+            stagesNote = "",
             accessible = accessible,
             emptyTitle = context.getString(R.string.clinical_sleep_empty_title),
             emptyBody = context.getString(R.string.clinical_sleep_empty_body),
-            qualityLabel = context.getString(R.string.clinical_sleep_quality_label),
+            qualityLabel = "",
             addQualityLabel = context.getString(R.string.clinical_sleep_add_quality),
-            reminder = context.getString(R.string.clinical_sleep_note),
+            reminder = "",
         )
     }
 
@@ -1031,7 +1028,7 @@ class ClinicalPresenter(
             title = context.getString(R.string.clinical_reports_title),
             ranges = RANGES.map { ReportRangeModel(it, rangeLabel(it)) },
             selectedRange = RANGES.indexOf(days).coerceAtLeast(0),
-            rangeNote = context.getString(R.string.clinical_report_range_note),
+            rangeNote = "",
             generatedLabel = context.getString(
                 R.string.clinical_report_generated,
                 report.generatedAt.toLocalDateTime(zone).date.toString(),
@@ -1216,7 +1213,6 @@ class ClinicalPresenter(
                 items += WeeklyReviewItemModel(
                     title = context.getString(R.string.clinical_weekly_weight),
                     value = "${if (change >= 0) "+" else ""}${number(change, 1)} kg",
-                    note = context.getString(R.string.clinical_weekly_weight_note),
                 )
             }
         }
@@ -1233,7 +1229,6 @@ class ClinicalPresenter(
                         taken,
                         expected,
                     ),
-                    note = context.getString(R.string.clinical_weekly_medication_note),
                 )
             }
         }

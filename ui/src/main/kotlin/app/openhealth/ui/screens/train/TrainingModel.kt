@@ -65,7 +65,6 @@ data class TrainModel(
     val routines: List<TrainingRoutineRow>,
     val history: List<TrainingHistoryRow>,
     val openSession: OpenSessionCard?,
-    val demo: Boolean,
     val programme: ProgrammeSummary? = null,
 )
 

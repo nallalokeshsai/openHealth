@@ -339,7 +339,6 @@ class AppViewModel(
                 theme = app.openhealth.android.preferences.ThemeMode.SYSTEM,
                 accent = OhAccent.Brand,
                 appLock = false,
-                demo = false,
                 highContrast = false,
                 reduceTransparency = false,
                 reducedMotion = false,
@@ -812,7 +811,7 @@ class AppViewModel(
             val activities = if (complete) activityLog.historyModel(activitiesOn) else null
             _state.update { it.copy(train = train, movement = movement, activities = activities) }
             firstLoadRefreshReviewCount(firstLoad)
-            val vitals = profile?.let { body.model(it, preferences, preferences.demo) }
+            val vitals = profile?.let { body.model(it, preferences) }
             _state.update { it.copy(vitals = vitals) }
             refreshStats(preferences, profile)
             val openVital = _state.value.vitalType
@@ -2137,40 +2136,6 @@ class AppViewModel(
         }
     }
 
-    fun tryDemo() {
-        if (_state.value.onboarding.saving) return
-        _state.update { it.copy(onboarding = it.onboarding.copy(saving = true)) }
-        launchGuarded {
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    container.addSampleData(
-                        days = AppContainer.DEMO_DAYS,
-                        profileId = DEMO_PROFILE,
-                        writeProfile = true,
-                    )
-                    container.preferences.setPreset(
-                        app.openhealth.core.preferences.ModulePreset.EVERYTHING,
-                    )
-                    container.preferences.setModules(HealthModule.entries.toSet())
-                    container.preferences.setWeightNeutral(false)
-                    container.preferences.setDemo(true)
-                    if (store.settings.get(SettingKeys.GOAL_WEIGHT_KG).isNullOrBlank()) {
-                        val current = store.profile.active()?.weight_kg
-                        store.settings.put(
-                            SettingKeys.GOAL_WEIGHT_KG,
-                            ((current ?: DEMO_WEIGHT_KG) - DEMO_GOAL_DROP_KG).toString(),
-                        )
-                    }
-                    container.preferences.markOnboardingComplete(tier = 3)
-                }
-            }.onFailure {
-                message = SettingsMessage.DEMO_FAILED
-            }
-            rebuild()
-            _state.update { it.copy(onboarding = it.onboarding.copy(saving = false)) }
-        }
-    }
-
     /**
      * Erases everything after the Settings confirmation. The database object is closed
      * and deleted, so the only safe continuation is a fresh process; the next launch
@@ -2180,29 +2145,6 @@ class AppViewModel(
         launchGuarded {
             withContext(Dispatchers.IO) { container.eraseEverything() }
             android.os.Process.killProcess(android.os.Process.myPid())
-        }
-    }
-
-    /** Leaves demo mode after the Settings confirmation (`AppContainer.leaveDemoMode`). */
-    fun leaveDemoMode() {
-        message = null
-        launchGuarded {
-            val left = withContext(Dispatchers.IO) { container.leaveDemoMode() }
-            if (left) {
-                _state.update {
-                    it.copy(
-                        onboardingComplete = false,
-                        onboarding = OnboardingUi(
-                            answers = OnboardingAnswers(units = detectUnits()),
-                        ),
-                        quickAdd = newQuickAdd(container),
-                        quickVital = false,
-                    )
-                }
-            } else {
-                message = SettingsMessage.DEMO_FAILED
-            }
-            rebuild()
         }
     }
 
@@ -4624,7 +4566,6 @@ class AppViewModel(
         appLock = preferences.appLock,
         appLockAvailable = app.openhealth.android.security.BiometricGate()
             .available(container.context),
-        demo = preferences.demo,
         reviewCount = _state.value.reviewCount,
         versionName = container.versionName,
         counts = SettingsCounts(
@@ -5446,10 +5387,7 @@ class AppViewModel(
         }
 
     companion object {
-        const val DEMO_PROFILE = "profile-demo"
         private const val MIN_STEP_GOAL = 1_000
-        private const val DEMO_WEIGHT_KG = 82.0
-        private const val DEMO_GOAL_DROP_KG = 4.0
         private const val WEIGHT_LOOKBACK_DAYS = 90
         private const val MIN_GOAL_KCAL = 500.0
         private const val MAX_GOAL_KCAL = 10_000.0

@@ -253,12 +253,6 @@ fun YogaPlayerScreen(
             onClick = onFinish,
             variant = OhButtonVariant.Quiet,
         )
-        Spacer(Modifier.height(OhTheme.space.s3))
-        Text(
-            text = stringResource(R.string.yoga_player_screen_off),
-            style = OhTheme.type.caption,
-            color = OhTheme.colors.label3,
-        )
     }
     if (showTable && pose != null) {
         OhModalSheet(

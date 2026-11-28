@@ -375,7 +375,6 @@ class NutritionScreenshotTest {
         ),
         targetsSet = true,
         weightNeutral = false,
-        demo = false,
         canCopyDay = false,
     )
 

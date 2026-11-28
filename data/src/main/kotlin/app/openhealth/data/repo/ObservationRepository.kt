@@ -58,7 +58,7 @@ class ObservationRepository(
     }
 
     /**
-     * Bulk ingestion for imports and the fixture corpus: one transaction, one existence
+     * Bulk ingestion for imports: one transaction, one existence
      * check per observation, raw records first.
      */
     fun recordAll(observations: List<Observation>, rawRecords: List<RawRecord> = emptyList()): Int {

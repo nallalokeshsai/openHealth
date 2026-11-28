@@ -96,7 +96,6 @@ fun SessionSummaryScreen(
                     onClick = { provenance = true },
                 ),
             ),
-            footer = stringResource(R.string.train_summary_volume_note),
         )
         Spacer(Modifier.height(OhTheme.space.s3))
         OhInsetGroup {

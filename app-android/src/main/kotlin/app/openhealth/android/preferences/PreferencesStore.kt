@@ -36,7 +36,6 @@ data class Preferences(
     val theme: ThemeMode,
     val accent: OhAccent,
     val appLock: Boolean,
-    val demo: Boolean,
     val highContrast: Boolean,
     val reduceTransparency: Boolean,
     val reducedMotion: Boolean,
@@ -82,7 +81,6 @@ class PreferencesStore(
             theme = ThemeMode.fromKey(settings.get(SettingKeys.THEME)),
             accent = OhAccent.fromKey(settings.get(SettingKeys.ACCENT_PRESET)) ?: OhAccent.Brand,
             appLock = settings.get(SettingKeys.APP_LOCK) == "true",
-            demo = settings.get(SettingKeys.DEMO_DATA) == "true",
             highContrast = settings.get(SettingKeys.HIGH_CONTRAST) == "true",
             reduceTransparency = settings.get(SettingKeys.REDUCE_TRANSPARENCY) == "true",
             reducedMotion = settings.get(SettingKeys.REDUCED_MOTION) == "true",
@@ -214,10 +212,6 @@ class PreferencesStore(
         settings.put(SettingKeys.APP_LOCK, enabled.toString())
     }
 
-    fun setDemo(enabled: Boolean) {
-        settings.put(SettingKeys.DEMO_DATA, enabled.toString())
-    }
-
     fun setNotifications(prefs: NotificationPrefs) {
         settings.put(SettingKeys.NOTIFY_ENABLED, prefs.enabled.toString())
         settings.put(SettingKeys.NOTIFY_MEDICATION, prefs.medication.toString())
@@ -242,12 +236,6 @@ class PreferencesStore(
     fun markOnboardingComplete(tier: Int) {
         settings.put(SettingKeys.ONBOARDING_TIER, tier.toString())
         settings.put(SettingKeys.ONBOARDING_COMPLETE, "true")
-    }
-
-    /** Sent back to onboarding when demo mode is left or all data is erased. */
-    fun clearOnboarding() {
-        settings.remove(SettingKeys.ONBOARDING_TIER)
-        settings.remove(SettingKeys.ONBOARDING_COMPLETE)
     }
 
     @Serializable

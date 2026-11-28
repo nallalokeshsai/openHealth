@@ -302,7 +302,7 @@ object FitTime {
  * little- and big-endian forms and any developer fields.
  */
 // A binary decoder is a table of readers, like the format it implements; the
-// structural rules are waived here for the same reason the corpus generator waives them.
+// structural rules are waived here for the same reason other format tables waive them.
 @Suppress("TooManyFunctions")
 class FitDecoder(private val data: ByteArray) {
     private val definitions = HashMap<Int, FieldLayout>()

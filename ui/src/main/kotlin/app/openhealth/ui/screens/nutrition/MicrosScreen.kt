@@ -73,12 +73,6 @@ fun MicrosScreen(model: MicrosModel, onBack: () -> Unit, modifier: Modifier = Mo
         }
         Spacer(Modifier.height(OhTheme.space.s4))
         Text(
-            text = stringResource(R.string.nutrition_micros_note),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
-        Spacer(Modifier.height(OhTheme.space.s2))
-        Text(
             text = stringResource(R.string.nutrition_micros_citation, model.citationTitle),
             style = OhTheme.type.footnote,
             color = OhTheme.colors.label2,

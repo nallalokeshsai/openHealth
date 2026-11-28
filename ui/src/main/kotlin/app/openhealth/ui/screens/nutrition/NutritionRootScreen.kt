@@ -144,14 +144,6 @@ fun NutritionRootScreen(
                 }
             }
         }
-        if (model.weightNeutral) {
-            Spacer(Modifier.height(OhTheme.space.s3))
-            Text(
-                text = stringResource(R.string.nutrition_weight_neutral_note),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-        }
         Spacer(Modifier.height(OhTheme.space.s5))
         model.meals.forEach { section ->
             MealSection(
@@ -175,7 +167,6 @@ fun NutritionRootScreen(
         OhInsetGroup {
             OhRow(
                 title = stringResource(R.string.nutrition_micros),
-                subtitle = stringResource(R.string.nutrition_micros_note),
                 showChevron = true,
                 onClick = onMicros,
             )
@@ -657,7 +648,6 @@ private fun MealSection(
         if (section.entries.isEmpty()) {
             OhRow(
                 title = stringResource(R.string.nutrition_add_food),
-                subtitle = stringResource(R.string.nutrition_empty_meal),
                 leadingIcon = OhIcons.add,
                 onClick = onAdd,
             )
@@ -728,12 +718,6 @@ private fun DayProvenanceSheet(
         onDismiss = onDismiss,
         title = stringResource(R.string.nutrition_energy_provenance),
     ) {
-        Text(
-            text = stringResource(R.string.nutrition_energy_provenance_body),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
-        Spacer(Modifier.height(OhTheme.space.s3))
         if (entries.isEmpty()) {
             Text(
                 text = stringResource(R.string.nutrition_energy_provenance_empty),
@@ -752,12 +736,6 @@ private fun DayProvenanceSheet(
                 )
             }
         }
-        Spacer(Modifier.height(OhTheme.space.s3))
-        Text(
-            text = stringResource(R.string.nutrition_energy_provenance_targets),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label3,
-        )
     }
 }
 
@@ -891,13 +869,6 @@ private fun FastingRow(fast: FastCardModel, onFasting: () -> Unit) {
                 text = fast.remainingMillis?.let {
                     stringResource(R.string.nutrition_fasting_remaining, durationText(it))
                 } ?: stringResource(R.string.nutrition_fasting_past),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-        } else {
-            Spacer(Modifier.height(OhTheme.space.s2))
-            Text(
-                text = stringResource(R.string.nutrition_fasting_optional),
                 style = OhTheme.type.footnote,
                 color = OhTheme.colors.label2,
             )

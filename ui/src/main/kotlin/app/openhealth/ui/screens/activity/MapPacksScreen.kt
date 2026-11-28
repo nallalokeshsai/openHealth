@@ -48,12 +48,7 @@ fun MapPacksScreen(
     var name by rememberSaveable { mutableStateOf("") }
     OhScreen(modifier = modifier) {
         OhPageHeader(title = stringResource(R.string.map_packs_title), onBack = onBack)
-        Text(
-            text = stringResource(R.string.map_packs_note),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
-        Spacer(Modifier.height(OhTheme.space.s5))
+        Spacer(Modifier.height(OhTheme.space.s3))
         OhTextField(
             value = url,
             onValueChange = { url = it },
@@ -85,12 +80,6 @@ fun MapPacksScreen(
             onClick = { onDownload(url.trim(), name.trim()) },
             enabled = !model.downloading && url.isNotBlank(),
             variant = OhButtonVariant.Secondary,
-        )
-        Text(
-            text = stringResource(R.string.map_packs_limit),
-            style = OhTheme.type.caption,
-            color = OhTheme.colors.label3,
-            modifier = Modifier.padding(top = OhTheme.space.s1),
         )
         model.message?.let { message ->
             Text(

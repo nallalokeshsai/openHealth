@@ -379,14 +379,6 @@ private fun BpProtocolSheet(
                 style = OhTheme.type.title3.copy(fontWeight = OhWeight.semibold).tabular(),
                 color = OhTheme.colors.label,
             )
-            Text(
-                text = stringResource(
-                    R.string.vitals_detail_home_protocol_average_body,
-                    model.averageReadings,
-                ),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
             Spacer(Modifier.height(OhTheme.space.s3))
         }
         model.state.nextSlot(model.today)?.let { next ->

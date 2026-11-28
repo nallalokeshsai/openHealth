@@ -188,7 +188,6 @@ fun OpenHealthRoot(container: AppContainer, injected: AppViewModel? = null) {
                         onBack = viewModel::onOnboardingBack,
                         onNext = viewModel::onOnboardingNext,
                         onSkip = viewModel::onOnboardingSkip,
-                        onTryDemo = viewModel::tryDemo,
                     )
                 }
                 else -> AppShell(state, viewModel)
@@ -908,7 +907,6 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                     onOpenCoach = { nav.navigate(CoachRoute) },
                     onOpenMcp = { nav.navigate(McpRoute) },
                     onCompactRaw = viewModel::compactRawPayloads,
-                    onLeaveDemo = viewModel::leaveDemoMode,
                     onEraseAllData = viewModel::eraseAllData,
                     onOpenTimeline = { nav.navigate(TimelineRoute) },
                     onOpenTrash = { nav.navigate(TrashRoute) },

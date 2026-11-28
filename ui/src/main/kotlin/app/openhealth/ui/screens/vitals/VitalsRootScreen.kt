@@ -114,28 +114,6 @@ fun VitalsRootScreen(
                 .padding(top = OhTheme.space.s6)
                 .semantics { heading() },
         )
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = stringResource(R.string.vitals_subtitle),
-            style = OhTheme.type.subhead,
-            color = OhTheme.colors.label2,
-        )
-        if (model.demo) {
-            Spacer(Modifier.height(OhTheme.space.s2))
-            Text(
-                text = stringResource(R.string.vitals_demo),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-        }
-        if (model.weightNeutral) {
-            Spacer(Modifier.height(OhTheme.space.s3))
-            Text(
-                text = stringResource(R.string.vitals_weight_neutral_note),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-        }
         if (!model.bodyModuleOn) {
             Spacer(Modifier.height(OhTheme.space.s3))
             Text(
@@ -213,13 +191,11 @@ fun VitalsRootScreen(
             OhInsetGroup {
                 OhRow(
                     title = stringResource(R.string.vitals_csv_export),
-                    subtitle = stringResource(R.string.vitals_csv_export_body),
                     leadingIcon = OhObjectIcons.file,
                     onClick = onExportCsv,
                 )
                 OhRow(
                     title = stringResource(R.string.vitals_csv_import),
-                    subtitle = stringResource(R.string.vitals_csv_import_body),
                     leadingIcon = OhObjectIcons.file,
                     onClick = onImportCsv,
                 )
@@ -279,11 +255,6 @@ fun VitalsRootScreen(
                 cancelLabel = stringResource(R.string.vitals_table_close),
                 onCancel = { photoSheet = null },
             ) {
-                Text(
-                    text = stringResource(R.string.vitals_photo_private),
-                    style = OhTheme.type.footnote,
-                    color = OhTheme.colors.label2,
-                )
                 photo.provenance?.let { source ->
                     Spacer(Modifier.height(OhTheme.space.s2))
                     OhRow(
@@ -553,12 +524,6 @@ private fun BodyModelCard(
             }
         }
         if (model.current.adipose != null && showFat) {
-            Spacer(Modifier.height(OhTheme.space.s1))
-            Text(
-                text = stringResource(R.string.vitals_body_estimate),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
             model.fatMethod?.let { method ->
                 Spacer(Modifier.height(OhTheme.space.s0))
                 Text(
@@ -808,7 +773,6 @@ private fun PhotosCard(
         )
         OhRow(
             title = stringResource(R.string.vitals_photos_export),
-            subtitle = stringResource(R.string.vitals_photos_export_body),
             trailing = {
                 OhSwitch(checked = photosInExport, onCheckedChange = onPhotosInExport)
             },
@@ -837,12 +801,6 @@ private fun PhotosCard(
             }
             Spacer(Modifier.height(OhTheme.dims.photoGridGap))
         }
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = stringResource(R.string.vitals_photo_private),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
         Spacer(Modifier.height(OhTheme.space.s3))
         OhButton(
             text = stringResource(R.string.vitals_photos_add),

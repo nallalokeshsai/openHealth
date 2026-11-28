@@ -5,9 +5,5 @@
         <!-- Macrobenchmark traces the process from a shell (Tech-Stack.md §12). Only the
              benchmark variant carries the flag. -->
         <profileable android:shell="true" />
-        <activity
-            android:name="app.openhealth.android.BenchmarkSeedActivity"
-            android:exported="true"
-            android:label="Seed" />
     </application>
 </manifest>

@@ -188,12 +188,6 @@ fun LiveSessionScreen(
                         style = OhTheme.type.body.copy(fontWeight = OhWeight.semibold),
                         color = OhTheme.colors.label,
                     )
-                    Spacer(Modifier.height(OhTheme.space.s1))
-                    Text(
-                        text = stringResource(R.string.train_live_empty_body),
-                        style = OhTheme.type.footnote,
-                        color = OhTheme.colors.label2,
-                    )
                     Spacer(Modifier.height(OhTheme.space.s5))
                     OhButton(
                         text = stringResource(R.string.train_live_add_exercise),
@@ -527,12 +521,6 @@ private fun ExerciseBlock(
                 )
             }
         }
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = progressionReasonLabel(exercise.progressionReason),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
         Spacer(Modifier.height(OhTheme.space.s3))
         SetTableHeader(weightUnit)
         exercise.sets.forEach { set ->

@@ -78,20 +78,6 @@ fun StatsScreen(
                 .padding(top = OhTheme.space.s6)
                 .semantics { heading() },
         )
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = stringResource(R.string.stats_subtitle),
-            style = OhTheme.type.subhead,
-            color = OhTheme.colors.label2,
-        )
-        if (model.demo) {
-            Spacer(Modifier.height(OhTheme.space.s2))
-            Text(
-                text = stringResource(R.string.today_sample_data),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-        }
         Spacer(Modifier.height(OhTheme.space.s5))
         OhSegmentedControl(
             options = StatsSegment.entries.map { segmentLabel(it) },

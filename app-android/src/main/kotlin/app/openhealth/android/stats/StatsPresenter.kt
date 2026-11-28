@@ -92,7 +92,7 @@ class StatsPresenter(
     fun model(segment: StatsSegment, preferences: Preferences): StatsModel {
         sleepCache = null
         // The profile is the one source of units (Today and Body read it too); the
-        // settings mirror is written with it but a demo or a restored bundle can carry
+        // settings mirror is written with it but a restored bundle can carry
         // one without the other.
         imperial = store.profile.active()?.units == "imperial"
         val date = today()
@@ -111,7 +111,6 @@ class StatsPresenter(
             kpis = kpis(segment, date, hidden, modules),
             cards = cards.first,
             records = cards.second,
-            demo = preferences.demo,
             weightNeutral = preferences.weightNeutral,
             modules = preferences.modules,
         )

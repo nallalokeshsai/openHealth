@@ -235,7 +235,7 @@ Updated by every build phase at its exit (`prompts.md` "Log and finish").
   tables. It added three JVM tests and one instrumented test.
 - A second post-B15 pass (2026-11-28, `docs/build-log.md`) decided the brand mark as a
   geometric heart with a pulse line (`DESIGN.md` §10.5; launcher, monochrome and splash),
-  added a safe exit from demo mode and a confirmed full erase, Settings → Notifications
+  added a confirmed full erase (demo mode was removed 2026-11-28), Settings → Notifications
   with daily/weekly local check-ins and quiet hours, editable sex/activity on the profile,
   backup health plus verify-backup, re-authentication before turning the lock off, the
   remaining Stats tables and the yoga map table, and removed the dead quick-add/root

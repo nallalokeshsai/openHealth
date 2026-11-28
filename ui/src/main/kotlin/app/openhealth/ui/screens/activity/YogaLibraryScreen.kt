@@ -48,17 +48,12 @@ fun YogaLibraryScreen(
         if (model.moduleOff) {
             OhCard {
                 OhEmptyState(
-                    title = stringResource(R.string.activity_module_off),
+                    title = stringResource(R.string.yoga_module_off),
                     body = stringResource(R.string.yoga_module_off_body),
                 )
             }
             return@OhScreen
         }
-        Text(
-            text = model.note,
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
         if (model.weekMinutes > 0 || model.streakDays > 0) {
             Text(
                 text = listOf(

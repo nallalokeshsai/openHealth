@@ -172,18 +172,6 @@ fun TrainRootScreen(
                     )
                     Spacer(Modifier.height(OhTheme.space.s5))
                     OhBodyMapLegend(shown)
-                    Spacer(Modifier.height(OhTheme.space.s3))
-                    Text(
-                        text = if (segment == 0) {
-                            stringResource(R.string.train_map_recovery)
-                        } else if (model.planUsesCycle) {
-                            stringResource(R.string.train_plan_caption_cycle)
-                        } else {
-                            stringResource(R.string.train_plan_caption_week)
-                        },
-                        style = OhTheme.type.footnote,
-                        color = OhTheme.colors.label2,
-                    )
                 }
             }
         }
@@ -301,12 +289,6 @@ fun TrainRootScreen(
         cancelLabel = stringResource(R.string.train_editor_cancel),
         onCancel = { pastOpen = false },
     ) {
-        Text(
-            text = stringResource(R.string.train_past_body),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
-        Spacer(Modifier.height(OhTheme.space.s3))
         Text(
             text = shortDate(model.today.plus(kotlinx.datetime.DatePeriod(days = -pastDays))),
             style = OhTheme.type.body,
@@ -444,8 +426,6 @@ private fun PlanCard(
                     color = OhTheme.colors.label2,
                 )
             } else {
-                // The primary action stays above the explanation, so a fresh install can
-                // start a workout without the empty state pushing the button off-screen.
                 OhButton(text = stringResource(R.string.train_start), onClick = onStartFreestyle)
                 Spacer(Modifier.height(OhTheme.space.s2))
                 OhButton(
@@ -455,10 +435,6 @@ private fun PlanCard(
                 )
                 Spacer(Modifier.height(OhTheme.space.s3))
             }
-            OhEmptyState(
-                title = stringResource(R.string.train_routines_empty_title),
-                body = stringResource(R.string.train_routines_empty_body),
-            )
         } else {
             Spacer(Modifier.height(OhTheme.space.s5))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -598,14 +574,6 @@ private fun MuscleDetail(map: BodyMapModel, muscle: Muscle) {
         shade.lastSourceLabel?.let { source ->
             Text(
                 text = source,
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-        }
-        if (shade.hardSession) {
-            Spacer(Modifier.height(OhTheme.space.s3))
-            Text(
-                text = stringResource(R.string.train_muscle_hard),
                 style = OhTheme.type.footnote,
                 color = OhTheme.colors.label2,
             )

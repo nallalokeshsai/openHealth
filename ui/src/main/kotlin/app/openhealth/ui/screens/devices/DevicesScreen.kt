@@ -132,13 +132,7 @@ fun DevicesScreen(
             WatchLinkCard(model.watchLink, onToggleWatchLink)
             OhSectionTitle(stringResource(R.string.devices_priority))
             PriorityCard(model.priority, onMovePriority, onSelectPriorityType)
-            Spacer(Modifier.height(OhTheme.space.s3))
-            Text(
-                text = model.note,
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-                modifier = Modifier.padding(bottom = OhTheme.space.s8),
-            )
+            Spacer(Modifier.height(OhTheme.space.s8))
         }
     }
     CorrectStepsSheet(
@@ -264,12 +258,14 @@ private fun StepsCard(
                 enabled = model.canCorrect,
             )
         }
-        Spacer(Modifier.height(OhTheme.space.s2))
-        Text(
-            text = model.permissionNote,
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
+        if (model.permissionNote.isNotBlank()) {
+            Spacer(Modifier.height(OhTheme.space.s2))
+            Text(
+                text = model.permissionNote,
+                style = OhTheme.type.footnote,
+                color = OhTheme.colors.label2,
+            )
+        }
     }
 }
 
@@ -313,7 +309,7 @@ private fun HealthConnectCard(
                 subtitle = if (model.historyImported) {
                     stringResource(R.string.devices_health_connect_history_done)
                 } else {
-                    stringResource(R.string.devices_health_connect_history_body)
+                    null
                 },
                 leadingIcon = OhIcons.timer,
                 leadingTint = OhTheme.colors.surface2,
@@ -342,18 +338,6 @@ private fun HealthConnectCard(
             )
         }
     }
-    Spacer(Modifier.height(OhTheme.space.s2))
-    Text(
-        text = model.note,
-        style = OhTheme.type.footnote,
-        color = OhTheme.colors.label2,
-    )
-    Spacer(Modifier.height(OhTheme.space.s1))
-    Text(
-        text = model.vendorNote,
-        style = OhTheme.type.footnote,
-        color = OhTheme.colors.label2,
-    )
 }
 
 @Composable
@@ -377,14 +361,6 @@ private fun GarminCard(model: GarminModel, onImport: () -> Unit) {
         Spacer(Modifier.height(OhTheme.space.s1))
         Text(text = from, style = OhTheme.type.footnote, color = OhTheme.colors.label2)
     }
-    Spacer(Modifier.height(OhTheme.space.s2))
-    Text(text = model.note, style = OhTheme.type.footnote, color = OhTheme.colors.label2)
-    Spacer(Modifier.height(OhTheme.space.s1))
-    Text(
-        text = model.readOnlyNote,
-        style = OhTheme.type.footnote,
-        color = OhTheme.colors.label2,
-    )
 }
 
 @Composable
@@ -393,7 +369,7 @@ private fun WatchLinkCard(model: WatchLinkModel, onToggle: (Boolean) -> Unit) {
         OhRow(
             title = stringResource(R.string.devices_watch_link_row),
             subtitle = if (model.available) {
-                model.note
+                null
             } else {
                 stringResource(R.string.devices_watch_link_permission)
             },
@@ -434,10 +410,7 @@ private fun BluetoothCard(
     }
     if (model.devices.isEmpty()) {
         OhInsetGroup {
-            OhRow(
-                title = stringResource(R.string.devices_bluetooth_none),
-                subtitle = stringResource(R.string.devices_bluetooth_none_body),
-            )
+            OhRow(title = stringResource(R.string.devices_bluetooth_none))
         }
     } else {
         OhInsetGroup {
@@ -512,8 +485,6 @@ private fun BluetoothCard(
         Spacer(Modifier.height(OhTheme.space.s2))
         Text(text = off, style = OhTheme.type.footnote, color = OhTheme.colors.label)
     }
-    Spacer(Modifier.height(OhTheme.space.s2))
-    Text(text = model.note, style = OhTheme.type.footnote, color = OhTheme.colors.label2)
 }
 
 @Composable
@@ -594,8 +565,6 @@ private fun PriorityCard(
             }
         }
     }
-    Spacer(Modifier.height(OhTheme.space.s2))
-    Text(text = model.note, style = OhTheme.type.footnote, color = OhTheme.colors.label2)
 }
 
 private fun iconFor(kind: DeviceKindName) = when (kind) {
@@ -625,12 +594,6 @@ private fun CorrectStepsSheet(
         cancelLabel = stringResource(R.string.devices_correct_cancel),
         onCancel = onDismiss,
     ) {
-        Text(
-            text = stringResource(R.string.devices_correct_body),
-            style = OhTheme.type.body,
-            color = OhTheme.colors.label,
-        )
-        Spacer(Modifier.height(OhTheme.space.s3))
         OhTextField(
             value = text,
             onValueChange = { entered ->
@@ -647,12 +610,6 @@ private fun CorrectStepsSheet(
             variant = OhButtonVariant.Quiet,
             size = OhButtonSize.Small,
             enabled = current.canCorrect,
-        )
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = stringResource(R.string.devices_exclude_body),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
         )
     }
 }
@@ -678,11 +635,5 @@ private fun StepsProvenanceSheet(
                 value = line.value,
             )
         }
-        Spacer(Modifier.height(OhTheme.space.s2))
-        Text(
-            text = stringResource(R.string.devices_provenance_body),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
     }
 }

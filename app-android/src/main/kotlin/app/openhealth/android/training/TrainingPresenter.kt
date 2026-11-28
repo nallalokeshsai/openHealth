@@ -233,7 +233,6 @@ class TrainingPresenter(
                     setCount = store.training.countSetsForSession(it.id).toInt(),
                 )
             },
-            demo = preferences.demo,
             programme = programmeSummary(),
         )
     }

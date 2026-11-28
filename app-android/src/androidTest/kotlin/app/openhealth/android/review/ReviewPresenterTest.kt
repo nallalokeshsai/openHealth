@@ -166,7 +166,6 @@ class ReviewPresenterTest {
         theme = ThemeMode.DARK,
         accent = OhAccent.entries.first(),
         appLock = false,
-        demo = false,
         highContrast = false,
         coachConsent = app.openhealth.core.ai.CoachConsent.Off,
         coachProvider = app.openhealth.core.ai.CoachProviderConfig(),

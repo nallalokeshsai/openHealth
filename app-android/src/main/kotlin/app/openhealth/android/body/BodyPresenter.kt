@@ -130,7 +130,6 @@ class BodyPresenter(
     fun model(
         profile: Profile?,
         preferences: app.openhealth.android.preferences.Preferences,
-        demo: Boolean,
     ): VitalsModel {
         val bodyOn = HealthModule.BODY in preferences.modules
         val vitalsOn = HealthModule.VITALS in preferences.modules
@@ -171,7 +170,6 @@ class BodyPresenter(
             vitalsModuleOn = vitalsOn,
             weightNeutral = weightNeutral,
             imperial = imperial,
-            demo = demo,
         )
     }
 

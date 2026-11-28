@@ -200,7 +200,6 @@ private fun Tiles(
     OhInsetGroup {
         OhRow(
             title = stringResource(R.string.quick_backdate),
-            subtitle = stringResource(R.string.quick_backdate_body),
             leadingIcon = OhIcons.timer,
             showChevron = true,
             onClick = { onSelect(QuickAction.NOTE) },

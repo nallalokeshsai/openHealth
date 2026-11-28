@@ -90,34 +90,7 @@ class ShellExitTest {
         compose.setContent { OpenHealthRoot(container, viewModel) }
         waitFor("loaded") { viewModel.state.value.loaded }
 
-        compose.onNodeWithText("Start").performClick()
-        typeAndContinue("Sam")
-        typeAndContinue("1990-04-12")
-        compose.onNodeWithText("Female").performClick()
-        advance()
-        typeAndContinue("180")
-        typeAndContinue("80")
-        advance()
-        waitFor("goal") { viewModel.state.value.onboarding.step == OnboardingStep.Goal }
-        compose.onNodeWithText("Just track").performClick()
-        advance()
-        waitFor("weight neutral") {
-            viewModel.state.value.onboarding.step == OnboardingStep.WeightNeutral
-        }
-        advance()
-        waitFor("tier two") {
-            viewModel.state.value.onboarding.step == OnboardingStep.TierTwoIntro
-        }
-        compose.onNodeWithText("Fill in later").performClick()
-        waitFor("tier three") {
-            viewModel.state.value.onboarding.step == OnboardingStep.TierThreeIntro
-        }
-        compose.onNodeWithText("Fill in later").performClick()
-        waitFor("finish") {
-            viewModel.state.value.onboarding.step == OnboardingStep.Finish
-        }
-        compose.onNodeWithText("Go to Today").performClick()
-        waitFor("onboarding complete") { viewModel.state.value.onboardingComplete }
+        completeOnboarding()
 
         compose.onNodeWithContentDescription("Quick add").performClick()
         compose.onAllNodesWithText("Note").onLast().performClick()
@@ -141,8 +114,7 @@ class ShellExitTest {
     fun todayRendersTheBodyMapFromTheShippedGeometry() {
         compose.setContent { OpenHealthRoot(container, viewModel) }
         waitFor("loaded") { viewModel.state.value.loaded }
-        compose.onNodeWithText("Try with sample data").performClick()
-        waitFor("demo complete") { viewModel.state.value.onboardingComplete }
+        completeOnboarding()
         // The muscle nodes exist only once OhBodyMap has parsed the packaged geometry;
         // before that the card shows its reserved placeholder. This is the regression
         // test for a blank map on Today.
@@ -585,6 +557,37 @@ class ShellExitTest {
         // The IME animates away after the hide request; tapping while it still covers
         // the sheet's Save button is what made this test flaky (B4 traced it).
         Thread.sleep(300)
+    }
+
+    private fun completeOnboarding() {
+        compose.onNodeWithText("Start").performClick()
+        typeAndContinue("Sam")
+        typeAndContinue("1990-04-12")
+        compose.onNodeWithText("Female").performClick()
+        advance()
+        typeAndContinue("180")
+        typeAndContinue("80")
+        advance()
+        waitFor("goal") { viewModel.state.value.onboarding.step == OnboardingStep.Goal }
+        compose.onNodeWithText("Just track").performClick()
+        advance()
+        waitFor("weight neutral") {
+            viewModel.state.value.onboarding.step == OnboardingStep.WeightNeutral
+        }
+        advance()
+        waitFor("tier two") {
+            viewModel.state.value.onboarding.step == OnboardingStep.TierTwoIntro
+        }
+        compose.onNodeWithText("Fill in later").performClick()
+        waitFor("tier three") {
+            viewModel.state.value.onboarding.step == OnboardingStep.TierThreeIntro
+        }
+        compose.onNodeWithText("Fill in later").performClick()
+        waitFor("finish") {
+            viewModel.state.value.onboarding.step == OnboardingStep.Finish
+        }
+        compose.onNodeWithText("Go to Today").performClick()
+        waitFor("onboarding complete") { viewModel.state.value.onboardingComplete }
     }
 
     private fun waitFor(what: String, timeoutMillis: Long = 30_000, condition: () -> Boolean) {

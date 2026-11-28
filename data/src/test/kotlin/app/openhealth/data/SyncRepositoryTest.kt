@@ -192,10 +192,10 @@ class SyncRepositoryTest {
     }
 
     @Test
-    fun sampleDataIsNeverCaptured() {
+    fun aPausedWriteIsNeverCaptured() {
         val store = store()
         store.sync.pauseCapture()
-        store.profile.upsert(profile("Demo", 1))
+        store.profile.upsert(profile("Second", 1))
         assertEquals(0, store.sync.pendingCount())
         store.sync.resumeCapture()
         store.profile.upsert(profile("Sam", 2))

@@ -271,7 +271,7 @@ minutes.
 - Module preset: “Just training,” “Training and body,” “Everything.”
 - Privacy choice: local-only, self-hosted server, or managed server.
 - Passkey or password sign-in on the server; local-only needs no account.
-- Demo mode with realistic sample data.
+- ~~Demo mode with realistic sample data.~~ Removed 2026-11-28: the app ships with no sample data.
 - **Tiered intake (revised 2026-11-22).** Tier 1 is required and takes about a
   minute: name, date of birth, sex at birth, height, weight, units, goal. Tier 2
   is recommended: activity level, training experience, equipment, dietary

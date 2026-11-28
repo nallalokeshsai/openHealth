@@ -84,7 +84,6 @@ object SettingKeys {
     const val ONBOARDING_TIER = "onboarding.tier"
     const val MODULE_PRESET = "module.preset"
     const val APP_LOCK = "privacy.app_lock"
-    const val DEMO_DATA = "demo.sample_data"
     const val NOTIFY_ENABLED = "notifications.enabled"
     const val NOTIFY_MEDICATION = "notifications.medication"
     const val NOTIFY_DAILY = "notifications.daily"
@@ -171,7 +170,6 @@ object SettingKeys {
 object SyncSettingsPolicy {
     private val localPrefixes = listOf(
         "sync.",
-        "demo.",
         "steps.",
         "device.",
         "health_connect.",

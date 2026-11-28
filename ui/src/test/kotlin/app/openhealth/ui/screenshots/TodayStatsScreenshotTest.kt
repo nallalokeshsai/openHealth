@@ -142,7 +142,6 @@ class TodayStatsScreenshotTest {
         weightKg = 82.4,
         readinessScore = 74,
         modules = HealthModule.entries.toSet(),
-        demo = false,
         readiness = ReadinessCardModel(
             score = 74,
             chips = listOf(

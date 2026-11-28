@@ -58,7 +58,7 @@ class SyncRepository(
     /** Only the thread applying a page suppresses capture; another thread's write is real. */
     private val applying = ThreadLocal.withInitial { false }
 
-    /** Sample data is generated through the real repositories; it must never sync. */
+    /** Cleared while a bulk operation (erase, restore) must not enter the change log. */
     @Volatile
     private var captureEnabled = true
 
@@ -176,7 +176,7 @@ class SyncRepository(
         )
     }
 
-    /** Demo/sample writes stay local: they are not the person's record. */
+    /** Writes made while paused stay local and are not captured. */
     fun pauseCapture() {
         captureEnabled = false
     }

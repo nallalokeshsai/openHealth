@@ -1882,8 +1882,7 @@ sits under the header. Nothing the app stores may be missing from it
 **Global: onboarding.** One question per screen: 34/700 question, two to four
 full-width inset rows as answers, a quiet "Skip" always visible, and a 3 dp
 accent progress line under the header (no dots, no percentages). Units and
-locale are pre-detected and shown as the default answer. "Try with sample data"
-is a row, not a modal. The whole flow must survive being completed in under
+locale are pre-detected and shown as the default answer. The "Try with sample data" row was removed 2026-11-28. The whole flow must survive being completed in under
 three minutes with one hand. The tiers are `pr.md` §6.1's: tier 1 (about a
 minute) is required, tier 2 recommended, tier 3 (body fat %, tape measurements,
 resting heart rate, blood pressure, injuries and the rest) is skippable and

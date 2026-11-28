@@ -39,7 +39,6 @@ import app.openhealth.integrations.fit.FitImport
 import app.openhealth.integrations.fit.FitImportContext
 import app.openhealth.integrations.fit.FitImporter
 import app.openhealth.integrations.fit.FitObservationMapper
-import app.openhealth.integrations.fit.FitStepSource
 import app.openhealth.ui.R as UiR
 import app.openhealth.ui.screens.devices.BluetoothModel
 import app.openhealth.ui.screens.devices.DevicesModel
@@ -103,7 +102,7 @@ class ActivityPresenter(
         bluetooth = bluetoothModel(found),
         watchLink = watchLinkModel(),
         priority = priorityModel(),
-        note = context.getString(UiR.string.devices_note),
+        note = "",
         message = message,
     )
 
@@ -204,7 +203,7 @@ class ActivityPresenter(
             permissionNote = if (!stepsModuleOn) {
                 context.getString(UiR.string.devices_steps_module_off_body)
             } else if (available) {
-                context.getString(UiR.string.devices_steps_permission)
+                ""
             } else {
                 context.getString(UiR.string.devices_steps_unavailable)
             },
@@ -254,8 +253,8 @@ class ActivityPresenter(
             } ?: context.getString(UiR.string.devices_health_connect_never),
             provides = provides,
             historyImported = store.devices.healthConnectBackfilled(),
-            note = context.getString(UiR.string.devices_health_connect_body),
-            vendorNote = context.getString(UiR.string.devices_health_connect_vendor),
+            note = "",
+            vendorNote = "",
         )
     }
 
@@ -266,17 +265,9 @@ class ActivityPresenter(
                 context.getString(UiR.string.devices_garmin_last, time(it.at))
             },
             lastImportDetail = last?.detail,
-            stepsFrom = when (last?.stepsFrom) {
-                FitStepSource.MONITORING.name ->
-                    context.getString(UiR.string.devices_garmin_steps_monitoring)
-
-                FitStepSource.ACTIVITY.name ->
-                    context.getString(UiR.string.devices_garmin_steps_activity)
-
-                else -> null
-            },
-            note = context.getString(UiR.string.devices_garmin_body),
-            readOnlyNote = context.getString(UiR.string.devices_garmin_readonly),
+            stepsFrom = null,
+            note = "",
+            readOnlyNote = "",
         )
     }
 
@@ -315,7 +306,7 @@ class ActivityPresenter(
             devices = devices,
             found = found,
             liveHeartRate = ble.heartRate.value,
-            note = context.getString(UiR.string.devices_bluetooth_note),
+            note = "",
             offNote = if (ble.isAvailable()) {
                 null
             } else {
@@ -327,7 +318,7 @@ class ActivityPresenter(
     private fun watchLinkModel(): WatchLinkModel = WatchLinkModel(
         enabled = store.settings.get(app.openhealth.data.repo.SettingKeys.WATCH_LINK) == "true",
         available = bluetoothAdvertiseAvailable(),
-        note = context.getString(UiR.string.devices_watch_link_note),
+        note = "",
     )
 
     private fun bluetoothAdvertiseAvailable(): Boolean {
@@ -409,7 +400,7 @@ class ActivityPresenter(
             selectedType = priorityType.name,
             rows = rows,
             typeLabel = context.getString(UiR.string.devices_priority_type),
-            note = context.getString(UiR.string.devices_priority_note),
+            note = "",
         )
     }
 

@@ -78,7 +78,6 @@ fun OnboardingScreen(
     onBack: () -> Unit,
     onNext: () -> Unit,
     onSkip: () -> Unit,
-    onTryDemo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (ageBlocked) {
@@ -129,13 +128,13 @@ fun OnboardingScreen(
         ) {
             Spacer(Modifier.height(OhTheme.space.s7))
             when (step) {
-                OnboardingStep.Welcome -> Welcome(onNext = onNext, onTryDemo = onTryDemo)
+                OnboardingStep.Welcome -> Welcome(onNext = onNext)
                 OnboardingStep.Name -> NameStep(answers, onChange, issue)
                 OnboardingStep.BirthDate -> BirthDateStep(answers, onChange, issue)
                 OnboardingStep.Sex -> SexStep(answers, onChange)
                 OnboardingStep.Height -> MeasureStep(
                     title = stringResource(R.string.onb_height_title),
-                    subtitle = stringResource(R.string.onb_height_body),
+                    subtitle = null,
                     value = answers.height,
                     unit = if (answers.units == UnitSystem.IMPERIAL) {
                         stringResource(R.string.unit_inches)
@@ -148,7 +147,7 @@ fun OnboardingScreen(
                 )
                 OnboardingStep.Weight -> MeasureStep(
                     title = stringResource(R.string.onb_weight_title),
-                    subtitle = stringResource(R.string.onb_weight_body),
+                    subtitle = null,
                     value = answers.weight,
                     unit = if (answers.units == UnitSystem.IMPERIAL) {
                         stringResource(R.string.unit_pounds)
@@ -172,7 +171,7 @@ fun OnboardingScreen(
                 OnboardingStep.Diet -> DietStep(answers, onChange)
                 OnboardingStep.Allergies -> TextStep(
                     title = stringResource(R.string.onb_allergies_title),
-                    subtitle = stringResource(R.string.onb_allergies_body),
+                    subtitle = null,
                     value = answers.allergies,
                     onChange = { onChange(answers.copy(allergies = it)) },
                 )
@@ -185,7 +184,7 @@ fun OnboardingScreen(
                 OnboardingStep.BodyFat -> BodyFatStep(answers, onChange, issue)
                 OnboardingStep.RestingHeartRate -> MeasureStep(
                     title = stringResource(R.string.onb_rhr_title),
-                    subtitle = stringResource(R.string.onb_rhr_body),
+                    subtitle = null,
                     value = answers.restingHeartRate,
                     unit = stringResource(R.string.unit_bpm),
                     onChange = { onChange(answers.copy(restingHeartRate = it)) },
@@ -196,14 +195,14 @@ fun OnboardingScreen(
                 OnboardingStep.Measurements -> MeasurementsStep(answers, onChange, issue)
                 OnboardingStep.Injuries -> TextStep(
                     title = stringResource(R.string.onb_injuries_title),
-                    subtitle = stringResource(R.string.onb_injuries_body),
+                    subtitle = null,
                     value = answers.injuries,
                     onChange = { onChange(answers.copy(injuries = it)) },
                     multiline = true,
                 )
                 OnboardingStep.Medications -> TextStep(
                     title = stringResource(R.string.onb_medications_title),
-                    subtitle = stringResource(R.string.onb_medications_body),
+                    subtitle = null,
                     value = answers.medications,
                     onChange = { onChange(answers.copy(medications = it)) },
                     multiline = true,
@@ -271,7 +270,7 @@ fun OnboardingScreen(
 }
 
 @Composable
-private fun Welcome(onNext: () -> Unit, onTryDemo: () -> Unit) {
+private fun Welcome(onNext: () -> Unit) {
     QuestionHeader(
         title = stringResource(R.string.onb_welcome_title),
         body = stringResource(R.string.onb_welcome_body),
@@ -282,22 +281,9 @@ private fun Welcome(onNext: () -> Unit, onTryDemo: () -> Unit) {
         onClick = onNext,
         modifier = Modifier.fillMaxWidth(),
     )
-    Spacer(Modifier.height(OhTheme.space.s2))
-    OhButton(
-        text = stringResource(R.string.onb_try_sample),
-        onClick = onTryDemo,
-        variant = OhButtonVariant.Secondary,
-        modifier = Modifier.fillMaxWidth(),
-    )
     Spacer(Modifier.height(OhTheme.space.s7))
     Text(
         text = stringResource(R.string.onb_welcome_disclaimer),
-        style = OhTheme.type.footnote,
-        color = OhTheme.colors.label2,
-    )
-    Spacer(Modifier.height(OhTheme.space.s5))
-    Text(
-        text = stringResource(R.string.onb_welcome_local),
         style = OhTheme.type.footnote,
         color = OhTheme.colors.label2,
     )
@@ -311,7 +297,6 @@ private fun NameStep(
 ) {
     QuestionHeader(
         title = stringResource(R.string.onb_name_title),
-        body = stringResource(R.string.onb_name_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     OhTextField(
@@ -335,7 +320,6 @@ private fun BirthDateStep(
 ) {
     QuestionHeader(
         title = stringResource(R.string.onb_birth_title),
-        body = stringResource(R.string.onb_birth_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     OhTextField(
@@ -349,19 +333,12 @@ private fun BirthDateStep(
             else -> null
         },
     )
-    Spacer(Modifier.height(OhTheme.space.s5))
-    Text(
-        text = stringResource(R.string.onb_birth_note),
-        style = OhTheme.type.footnote,
-        color = OhTheme.colors.label2,
-    )
 }
 
 @Composable
 private fun SexStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -> Unit) {
     QuestionHeader(
         title = stringResource(R.string.onb_sex_title),
-        body = stringResource(R.string.onb_sex_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     ChoiceGroup(
@@ -395,7 +372,6 @@ private fun SexStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) ->
 private fun UnitsStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -> Unit) {
     QuestionHeader(
         title = stringResource(R.string.onb_units_title),
-        body = stringResource(R.string.onb_units_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     ChoiceGroup(
@@ -426,7 +402,6 @@ private fun GoalStep(
 ) {
     QuestionHeader(
         title = stringResource(R.string.onb_goal_title),
-        body = stringResource(R.string.onb_goal_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     val goals = ProfileGoal.entries.filterNot { it == ProfileGoal.LOSE_FAT && !weightLossAllowed }
@@ -468,12 +443,6 @@ private fun WeightNeutralStep(answers: OnboardingAnswers, onChange: (OnboardingA
             contentDescription = stringResource(R.string.onb_weight_neutral_switch),
         )
     }
-    Spacer(Modifier.height(OhTheme.space.s5))
-    Text(
-        text = stringResource(R.string.onb_weight_neutral_note),
-        style = OhTheme.type.footnote,
-        color = OhTheme.colors.label2,
-    )
 }
 
 @Composable
@@ -485,7 +454,6 @@ private fun TierIntro(title: String, body: String) {
 private fun ActivityStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -> Unit) {
     QuestionHeader(
         title = stringResource(R.string.onb_activity_title),
-        body = stringResource(R.string.onb_activity_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     ChoiceGroup(
@@ -503,7 +471,6 @@ private fun ActivityStep(answers: OnboardingAnswers, onChange: (OnboardingAnswer
 private fun ExperienceStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -> Unit) {
     QuestionHeader(
         title = stringResource(R.string.onb_experience_title),
-        body = stringResource(R.string.onb_experience_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     ChoiceGroup(
@@ -519,7 +486,6 @@ private fun ExperienceStep(answers: OnboardingAnswers, onChange: (OnboardingAnsw
 private fun EquipmentStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -> Unit) {
     QuestionHeader(
         title = stringResource(R.string.onb_equipment_title),
-        body = stringResource(R.string.onb_equipment_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     OhChipStrip {
@@ -547,7 +513,6 @@ private fun EquipmentStep(answers: OnboardingAnswers, onChange: (OnboardingAnswe
 private fun DietStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -> Unit) {
     QuestionHeader(
         title = stringResource(R.string.onb_diet_title),
-        body = stringResource(R.string.onb_diet_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     ChoiceGroup(
@@ -563,7 +528,6 @@ private fun DietStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -
 private fun SleepStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -> Unit) {
     QuestionHeader(
         title = stringResource(R.string.onb_sleep_title),
-        body = stringResource(R.string.onb_sleep_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     Text(
@@ -591,23 +555,16 @@ private fun SleepStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) 
 private fun ModulesStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -> Unit) {
     QuestionHeader(
         title = stringResource(R.string.onb_modules_title),
-        body = stringResource(R.string.onb_modules_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     ChoiceGroup(
         choices = ModulePreset.entries
             .filterNot { it == ModulePreset.CUSTOM }
-            .map { Choice(it.key, it.label(), it.body()) },
+            .map { Choice(it.key, it.label(), null) },
         selectedKey = answers.preset.key,
         onSelect = { key ->
             ModulePreset.fromKey(key)?.let { onChange(answers.copy(preset = it)) }
         },
-    )
-    Spacer(Modifier.height(OhTheme.space.s5))
-    Text(
-        text = stringResource(R.string.onb_modules_note),
-        style = OhTheme.type.footnote,
-        color = OhTheme.colors.label2,
     )
 }
 
@@ -619,7 +576,7 @@ private fun BodyFatStep(
 ) {
     MeasureStep(
         title = stringResource(R.string.onb_body_fat_title),
-        subtitle = stringResource(R.string.onb_body_fat_body),
+        subtitle = null,
         value = answers.bodyFat,
         unit = stringResource(R.string.unit_percent),
         onChange = { onChange(answers.copy(bodyFat = it)) },
@@ -663,7 +620,6 @@ private fun BloodPressureStep(
 ) {
     QuestionHeader(
         title = stringResource(R.string.onb_bp_title),
-        body = stringResource(R.string.onb_bp_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     MeasureStep(
@@ -693,7 +649,6 @@ private fun MeasurementsStep(
 ) {
     QuestionHeader(
         title = stringResource(R.string.onb_tape_title),
-        body = stringResource(R.string.onb_tape_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     val unit = if (answers.units == UnitSystem.IMPERIAL) {
@@ -752,7 +707,6 @@ private fun MeasurementsStep(
 private fun CycleStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -> Unit) {
     QuestionHeader(
         title = stringResource(R.string.onb_cycle_title),
-        body = stringResource(R.string.onb_cycle_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -778,7 +732,6 @@ private fun GoalWeightStep(
 ) {
     QuestionHeader(
         title = stringResource(R.string.onb_goal_weight_title),
-        body = stringResource(R.string.onb_goal_weight_body),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
     MeasureStep(
@@ -818,12 +771,6 @@ private fun FinishStep() {
         title = stringResource(R.string.onb_finish_title),
         body = stringResource(R.string.onb_finish_body),
     )
-    Spacer(Modifier.height(OhTheme.space.s7))
-    Text(
-        text = stringResource(R.string.onb_finish_note),
-        style = OhTheme.type.footnote,
-        color = OhTheme.colors.label2,
-    )
 }
 
 @Composable
@@ -858,7 +805,7 @@ private fun AgeBlockedScreen(onBack: () -> Unit, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun QuestionHeader(title: String, body: String?) {
+private fun QuestionHeader(title: String, body: String? = null) {
     Text(
         text = title,
         style = OhTheme.type.large.copy(fontWeight = OhWeight.bold),
@@ -952,7 +899,7 @@ private fun MeasureStep(
 @Composable
 private fun TextStep(
     title: String,
-    subtitle: String,
+    subtitle: String?,
     value: String,
     onChange: (String) -> Unit,
     multiline: Boolean = false,
@@ -1047,16 +994,6 @@ private fun ModulePreset.label(): String = stringResource(
         ModulePreset.TRAINING_AND_BODY -> R.string.preset_training_body
         ModulePreset.EVERYTHING -> R.string.preset_everything
         ModulePreset.CUSTOM -> R.string.preset_custom
-    },
-)
-
-@Composable
-private fun ModulePreset.body(): String = stringResource(
-    when (this) {
-        ModulePreset.JUST_TRAINING -> R.string.preset_training_body_copy
-        ModulePreset.TRAINING_AND_BODY -> R.string.preset_training_body_body_copy
-        ModulePreset.EVERYTHING -> R.string.preset_everything_body_copy
-        ModulePreset.CUSTOM -> R.string.preset_everything_body_copy
     },
 )
 

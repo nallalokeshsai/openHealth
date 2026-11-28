@@ -111,7 +111,6 @@ fun SettingsScreen(
     onOpenCoach: () -> Unit,
     onOpenMcp: () -> Unit,
     onCompactRaw: () -> Unit = {},
-    onLeaveDemo: () -> Unit = {},
     onOpenTimeline: () -> Unit,
     onOpenTrash: () -> Unit,
     onOpenReview: () -> Unit,
@@ -354,7 +353,6 @@ fun SettingsScreen(
         onOpenSync = onOpenSync,
         onOpenMcp = onOpenMcp,
         onCompactRaw = onCompactRaw,
-        onLeaveDemo = onLeaveDemo,
         onExport = {
             sheet = SettingsSheet.NONE
             onExternalActivity()
@@ -503,8 +501,6 @@ private fun MessageLine(message: SettingsMessage) {
                     SettingsMessage.WRONG_PASSPHRASE -> R.string.settings_wrong_passphrase
                     SettingsMessage.PASSWORDS_DIFFER -> R.string.settings_passwords_differ
                     SettingsMessage.LOCK_UNAVAILABLE -> R.string.settings_lock_unavailable
-                    SettingsMessage.DEMO_ADDED -> R.string.settings_demo_added
-                    SettingsMessage.DEMO_FAILED -> R.string.settings_demo_failed
                     SettingsMessage.NOTES_DELETED -> R.string.settings_notes_deleted
                     SettingsMessage.TRASH_EMPTIED -> R.string.settings_trash_emptied
                     SettingsMessage.PROFILE_SAVED -> R.string.settings_profile_saved
@@ -525,7 +521,6 @@ private val ERROR_MESSAGES = setOf(
     SettingsMessage.WRONG_PASSPHRASE,
     SettingsMessage.PASSWORDS_DIFFER,
     SettingsMessage.LOCK_UNAVAILABLE,
-    SettingsMessage.DEMO_FAILED,
     SettingsMessage.PROFILE_INVALID,
 )
 
@@ -767,12 +762,6 @@ private fun ModulesSheet(
         cancelLabel = stringResource(R.string.settings_close),
         onCancel = onDismiss,
     ) {
-        Text(
-            text = stringResource(R.string.settings_modules_body),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
-        Spacer(Modifier.height(OhTheme.space.s5))
         OhChipStrip {
             ModulePreset.entries
                 .filterNot { it == ModulePreset.CUSTOM }
@@ -815,7 +804,6 @@ private fun DataSheet(
     onOpenSync: () -> Unit,
     onOpenMcp: () -> Unit,
     onCompactRaw: () -> Unit = {},
-    onLeaveDemo: () -> Unit = {},
     onVerify: () -> Unit = {},
     onExport: () -> Unit,
     onRestore: () -> Unit,
@@ -823,7 +811,6 @@ private fun DataSheet(
 ) {
     if (!visible) return
     var confirmCompact by remember { mutableStateOf(false) }
-    var confirmLeaveDemo by remember { mutableStateOf(false) }
     OhModalSheet(
         visible = true,
         onDismiss = onDismiss,
@@ -831,22 +818,9 @@ private fun DataSheet(
         cancelLabel = stringResource(R.string.settings_close),
         onCancel = onDismiss,
     ) {
-        if (state.demo) {
-            OhInsetGroup {
-                OhRow(
-                    title = stringResource(R.string.settings_demo_row),
-                    subtitle = stringResource(R.string.settings_demo_row_body),
-                    leadingIcon = OhIcons.info,
-                    showChevron = true,
-                    onClick = { confirmLeaveDemo = true },
-                )
-            }
-            Spacer(Modifier.height(OhTheme.space.s5))
-        }
         OhInsetGroup {
             OhRow(
                 title = stringResource(R.string.timeline_title),
-                subtitle = stringResource(R.string.settings_data_timeline_body),
                 leadingIcon = OhIcons.timer,
                 showChevron = true,
                 onClick = onOpenTimeline,
@@ -917,9 +891,7 @@ private fun DataSheet(
                 subtitle = if (state.busy) {
                     stringResource(R.string.settings_working)
                 } else {
-                    state.backupDetail.ifEmpty {
-                        stringResource(R.string.settings_export_body)
-                    }
+                    state.backupDetail.ifEmpty { null }
                 },
                 leadingIcon = OhIcons.export,
                 showDivider = true,
@@ -929,11 +901,7 @@ private fun DataSheet(
             )
             OhRow(
                 title = stringResource(R.string.settings_restore),
-                subtitle = if (state.busy) {
-                    stringResource(R.string.settings_working)
-                } else {
-                    stringResource(R.string.settings_restore_body)
-                },
+                subtitle = if (state.busy) stringResource(R.string.settings_working) else null,
                 leadingIcon = OhIcons.refresh,
                 showDivider = true,
                 showChevron = true,
@@ -942,7 +910,6 @@ private fun DataSheet(
             )
             OhRow(
                 title = stringResource(R.string.settings_verify),
-                subtitle = stringResource(R.string.settings_verify_body),
                 leadingIcon = OhIcons.check,
                 showDivider = true,
                 showChevron = true,
@@ -955,7 +922,6 @@ private fun DataSheet(
             OhInsetGroup {
                 OhRow(
                     title = stringResource(R.string.settings_undo_restore),
-                    subtitle = stringResource(R.string.settings_undo_restore_body),
                     leadingIcon = OhIcons.undo,
                     showChevron = true,
                     onClick = onUndoRestore,
@@ -996,20 +962,6 @@ private fun DataSheet(
         },
         onCancel = { confirmCompact = false },
     )
-    OhDialog(
-        visible = confirmLeaveDemo,
-        onDismiss = { confirmLeaveDemo = false },
-        title = stringResource(R.string.settings_leave_demo_title),
-        message = stringResource(R.string.settings_leave_demo_body),
-        primaryLabel = stringResource(R.string.settings_leave_demo_confirm),
-        cancelLabel = stringResource(R.string.settings_leave_demo_cancel),
-        destructive = true,
-        onPrimary = {
-            confirmLeaveDemo = false
-            onLeaveDemo()
-        },
-        onCancel = { confirmLeaveDemo = false },
-    )
 }
 
 @Composable
@@ -1028,16 +980,9 @@ private fun NotificationsSheet(
         cancelLabel = stringResource(R.string.settings_close),
         onCancel = onDismiss,
     ) {
-        Text(
-            text = stringResource(R.string.settings_notifications_body),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
-        Spacer(Modifier.height(OhTheme.space.s4))
         OhInsetGroup {
             OhRow(
                 title = stringResource(R.string.settings_notify_master),
-                subtitle = stringResource(R.string.settings_notify_master_body),
                 trailing = {
                     OhSwitch(
                         checked = prefs.enabled,
@@ -1049,7 +994,6 @@ private fun NotificationsSheet(
             if (prefs.enabled) {
                 OhRow(
                     title = stringResource(R.string.settings_notify_medication),
-                    subtitle = stringResource(R.string.settings_notify_medication_body),
                     showDivider = true,
                     trailing = {
                         OhSwitch(
@@ -1063,7 +1007,6 @@ private fun NotificationsSheet(
                 )
                 OhRow(
                     title = stringResource(R.string.settings_notify_daily),
-                    subtitle = stringResource(R.string.settings_notify_daily_body),
                     showDivider = true,
                     trailing = {
                         OhSwitch(
@@ -1075,7 +1018,6 @@ private fun NotificationsSheet(
                 )
                 OhRow(
                     title = stringResource(R.string.settings_notify_weekly),
-                    subtitle = stringResource(R.string.settings_notify_weekly_body),
                     showDivider = true,
                     trailing = {
                         OhSwitch(
@@ -1089,7 +1031,6 @@ private fun NotificationsSheet(
                 )
                 OhRow(
                     title = stringResource(R.string.settings_notify_quiet),
-                    subtitle = stringResource(R.string.settings_notify_quiet_body),
                     showDivider = true,
                     trailing = {
                         OhSwitch(
@@ -1209,7 +1150,6 @@ private fun AppearanceSheet(
         OhInsetGroup {
             OhRow(
                 title = stringResource(R.string.settings_weight_neutral),
-                subtitle = stringResource(R.string.settings_weight_neutral_body),
                 trailing = {
                     OhSwitch(
                         checked = state.weightNeutral,
@@ -1223,7 +1163,6 @@ private fun AppearanceSheet(
         OhInsetGroup {
             OhRow(
                 title = stringResource(R.string.settings_high_contrast),
-                subtitle = stringResource(R.string.settings_high_contrast_body),
                 trailing = {
                     OhSwitch(
                         checked = state.highContrast,
@@ -1235,7 +1174,6 @@ private fun AppearanceSheet(
             OhRow(
                 title = stringResource(R.string.settings_reduce_transparency),
                 showDivider = true,
-                subtitle = stringResource(R.string.settings_reduce_transparency_body),
                 trailing = {
                     OhSwitch(
                         checked = state.reduceTransparency,
@@ -1249,7 +1187,6 @@ private fun AppearanceSheet(
             OhRow(
                 title = stringResource(R.string.settings_reduced_motion),
                 showDivider = true,
-                subtitle = stringResource(R.string.settings_reduced_motion_body),
                 trailing = {
                     OhSwitch(
                         checked = state.reducedMotion,
@@ -1281,7 +1218,7 @@ private fun PrivacySheet(
             OhRow(
                 title = stringResource(R.string.settings_app_lock),
                 subtitle = if (state.appLockAvailable) {
-                    stringResource(R.string.settings_app_lock_body)
+                    null
                 } else {
                     stringResource(R.string.settings_lock_unavailable)
                 },
@@ -1297,18 +1234,6 @@ private fun PrivacySheet(
                 },
             )
         }
-        Spacer(Modifier.height(OhTheme.space.s5))
-        Text(
-            text = stringResource(R.string.settings_privacy_body),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
-        Spacer(Modifier.height(OhTheme.space.s4))
-        Text(
-            text = stringResource(R.string.settings_privacy_policy_body),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
     }
 }
 

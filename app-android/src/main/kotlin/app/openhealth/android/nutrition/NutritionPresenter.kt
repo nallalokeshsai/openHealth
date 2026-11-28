@@ -146,7 +146,6 @@ class NutritionPresenter(
             fast = fastCard(),
             targetsSet = targetPair != null,
             weightNeutral = policy.hidesSomething,
-            demo = preferences.demo,
             canCopyDay = safeDate != today,
         )
     }
@@ -931,7 +930,7 @@ class NutritionPresenter(
 
     private fun ensureFood(food: FoodChoiceModel): String? {
         // A food this phone already holds is logged as itself. That includes a bundled
-        // food copied in by an earlier log and the demo corpus's own rows: re-prefixing
+        // food copied in by an earlier log: re-prefixing
         // those with `usda:` would both duplicate the row and claim a USDA source ref the
         // food never had.
         if (food.id.isNotBlank() && !food.id.startsWith("off:")) {

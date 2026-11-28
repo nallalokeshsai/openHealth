@@ -168,7 +168,6 @@ class ScreenScreenshotTest {
         weightKg = null,
         readinessScore = null,
         modules = HealthModule.entries.toSet(),
-        demo = false,
     )
 
     private val settings = SettingsState(
@@ -203,7 +202,6 @@ class ScreenScreenshotTest {
         reducedMotion = false,
         appLock = false,
         appLockAvailable = true,
-        demo = false,
         versionName = "1.0.0",
         counts = SettingsCounts(notes = 2, observations = 14, measurements = 1, trash = 0),
         busy = false,
@@ -465,7 +463,6 @@ class ScreenScreenshotTest {
                 onBack = {},
                 onNext = {},
                 onSkip = {},
-                onTryDemo = {},
             )
         }
     }
@@ -488,7 +485,6 @@ class ScreenScreenshotTest {
                 onBack = {},
                 onNext = {},
                 onSkip = {},
-                onTryDemo = {},
             )
         }
     }

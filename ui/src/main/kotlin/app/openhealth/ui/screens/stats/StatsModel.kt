@@ -90,7 +90,6 @@ data class StatsModel(
     val kpis: List<StatsKpi>,
     val cards: List<StatsCard>,
     val records: StatsRecords? = null,
-    val demo: Boolean = false,
     val weightNeutral: Boolean = false,
     val modules: Set<app.openhealth.core.preferences.HealthModule> = emptySet(),
 )

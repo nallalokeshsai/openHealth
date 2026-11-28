@@ -243,7 +243,6 @@ data class VitalsModel(
     val vitalsModuleOn: Boolean,
     val weightNeutral: Boolean,
     val imperial: Boolean = false,
-    val demo: Boolean,
 ) {
     val empty: Boolean
         get() = weight == null &&

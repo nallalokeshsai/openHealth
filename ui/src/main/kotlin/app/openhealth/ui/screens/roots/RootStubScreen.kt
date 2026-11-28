@@ -38,12 +38,6 @@ fun RootStubScreen(
                 .padding(top = OhTheme.space.s6)
                 .semantics { heading() },
         )
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = stringResource(R.string.root_subtitle),
-            style = OhTheme.type.subhead,
-            color = OhTheme.colors.label2,
-        )
         Spacer(Modifier.height(OhTheme.space.s7))
         OhCard {
             OhEmptyState(
@@ -73,12 +67,6 @@ fun ModuleOffRoot(name: String, onOpenSettings: () -> Unit, modifier: Modifier =
             modifier = Modifier
                 .padding(top = OhTheme.space.s6)
                 .semantics { heading() },
-        )
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = stringResource(R.string.root_subtitle),
-            style = OhTheme.type.subhead,
-            color = OhTheme.colors.label2,
         )
         Spacer(Modifier.height(OhTheme.space.s7))
         OhCard {

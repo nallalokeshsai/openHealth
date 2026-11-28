@@ -65,12 +65,7 @@ fun ReportsScreen(
                 selectedIndex = model.selectedRange,
                 onSelect = onSelectRange,
             )
-            Text(
-                text = model.rangeNote,
-                style = OhTheme.type.caption,
-                color = OhTheme.colors.label2,
-                modifier = Modifier.padding(vertical = OhTheme.space.s3),
-            )
+            Spacer(Modifier.height(OhTheme.space.s3))
             OhCard {
                 Text(
                     text = model.previewTitle,
@@ -148,11 +143,6 @@ fun ReportsScreen(
                     Spacer(Modifier.width(OhTheme.space.s3))
                 }
             }
-            Text(
-                text = model.sourceNote,
-                style = OhTheme.type.caption,
-                color = OhTheme.colors.label2,
-            )
         }
     }
 }

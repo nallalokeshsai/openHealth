@@ -77,12 +77,6 @@ fun ActivityDetailScreen(
                         color = OhTheme.colors.label3,
                     )
                 }
-            } else {
-                Text(
-                    text = stringResource(R.string.activity_detail_route_hidden),
-                    style = OhTheme.type.footnote,
-                    color = OhTheme.colors.label2,
-                )
             }
             OhRow(
                 title = stringResource(R.string.activity_detail_hide_route),
@@ -90,23 +84,10 @@ fun ActivityDetailScreen(
                     OhSwitch(checked = hideRoute, onCheckedChange = { hideRoute = it })
                 },
             )
-            Spacer(Modifier.height(OhTheme.space.s2))
-            Text(
-                text = stringResource(R.string.map_packs_note),
-                style = OhTheme.type.caption,
-                color = OhTheme.colors.label3,
-            )
             OhRow(
                 title = stringResource(R.string.map_packs_title),
                 showChevron = true,
                 onClick = onOpenMapPacks,
-            )
-            Spacer(Modifier.height(OhTheme.space.s5))
-        } else if (model.route.isEmpty()) {
-            Text(
-                text = stringResource(R.string.activity_detail_no_route),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
             )
             Spacer(Modifier.height(OhTheme.space.s5))
         }
@@ -198,7 +179,6 @@ fun ActivityDetailScreen(
                 OhCardHeader(
                     eyebrow = stringResource(R.string.stats_training_load),
                     title = stringResource(R.string.activity_detail_zones),
-                    subtitle = model.zoneNote,
                     glyph = OhModuleIcons.heart,
                 )
                 Spacer(Modifier.height(OhTheme.space.s3))
