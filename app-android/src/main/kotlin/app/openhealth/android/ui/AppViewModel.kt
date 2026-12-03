@@ -2270,8 +2270,6 @@ class AppViewModel(
         val issue = when {
             answers.goalWeight.isBlank() -> null
             kg(answers.goalWeight, answers.units) == null -> OnboardingIssue.VALUE_OUT_OF_RANGE
-            answers.goalDate.isNotBlank() && parseDate(answers.goalDate) == null ->
-                OnboardingIssue.DATE_INVALID
             else -> null
         }
         return Validated(answers, issue)
@@ -2429,9 +2427,6 @@ class AppViewModel(
             }
             kg(answers.goalWeight, answers.units)?.let {
                 store.settings.put(SettingKeys.GOAL_WEIGHT_KG, it.toString())
-            }
-            parseDate(answers.goalDate)?.let {
-                store.settings.put(SettingKeys.GOAL_TARGET_DATE, it.toString())
             }
         }
         writeOnboardingVitals(answers, happened)

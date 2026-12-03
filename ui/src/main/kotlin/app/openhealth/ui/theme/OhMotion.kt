@@ -18,10 +18,10 @@ data class OhMotion(
     val fast: Int = 140,
     /** 220 ms: toast, card, fade. */
     val med: Int = 220,
-    /** 380 ms: drill in. */
-    val pagePush: Int = 380,
-    /** 340 ms: back. */
-    val pagePop: Int = 340,
+    /** 420 ms: drill in. */
+    val pagePush: Int = 420,
+    /** 380 ms: back. */
+    val pagePop: Int = 380,
     /** 340 ms: sheet rise. */
     val sheet: Int = 340,
     /** 280 ms: dialog pop. */
@@ -30,6 +30,11 @@ data class OhMotion(
     val progress: Int = 700,
     /** The one curve: decelerating, no overshoot. */
     val ease: Easing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f),
+    /**
+     * The page curve: a soft start and a long settle. [ease] spends most of its travel
+     * in the first 100 ms, which reads as a snap on a full-screen move.
+     */
+    val pageEase: Easing = CubicBezierEasing(0.3f, 0f, 0.15f, 1f),
     /** Controls (button, chip, segment, stepper, tick). */
     val pressScale: Float = 0.97f,
     /** Small round controls. */

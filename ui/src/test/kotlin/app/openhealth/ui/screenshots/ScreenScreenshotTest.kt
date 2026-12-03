@@ -468,6 +468,40 @@ class ScreenScreenshotTest {
     }
 
     @Test
+    fun onboardingSleep() {
+        shot("screen-onboarding-sleep") {
+            OnboardingScreen(
+                step = OnboardingStep.Sleep,
+                answers = OnboardingAnswers(sleepStartHour = 23, sleepEndHour = 7),
+                issue = null,
+                ageBlocked = false,
+                weightLossAllowed = true,
+                onChange = {},
+                onBack = {},
+                onNext = {},
+                onSkip = {},
+            )
+        }
+    }
+
+    @Test
+    fun onboardingBirthDate() {
+        shot("screen-onboarding-birth-date") {
+            OnboardingScreen(
+                step = OnboardingStep.BirthDate,
+                answers = OnboardingAnswers(birthDate = "1990-11-12"),
+                issue = null,
+                ageBlocked = false,
+                weightLossAllowed = true,
+                onChange = {},
+                onBack = {},
+                onNext = {},
+                onSkip = {},
+            )
+        }
+    }
+
+    @Test
     fun onboardingWeightNeutral() {
         shot("screen-onboarding-weight-neutral") {
             OnboardingScreen(

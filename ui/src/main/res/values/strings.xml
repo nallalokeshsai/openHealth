@@ -105,6 +105,12 @@
     <string name="onb_name_required">Add a name to continue.</string>
     <string name="onb_birth_title">When were you born?</string>
     <string name="onb_birth_placeholder">YYYY-MM-DD</string>
+    <string name="onb_birth_choose">Choose your date of birth</string>
+    <string name="onb_birth_sheet_title">Date of birth</string>
+    <string name="onb_birth_select">Select date</string>
+    <string name="onb_calendar_prev">Previous month</string>
+    <string name="onb_calendar_next">Next month</string>
+    <string name="onb_calendar_pick_year">Choose a year</string>
     <string name="onb_birth_invalid">Use a date like 1990-04-12.</string>
     <string name="onb_birth_under_sixteen">openHealth is for people aged 16 and over.</string>
     <string name="onb_sex_title">Sex at birth</string>
@@ -136,6 +142,7 @@
     <string name="onb_sleep_title">When do you usually sleep?</string>
     <string name="onb_sleep_bedtime">Bedtime</string>
     <string name="onb_sleep_wake">Wake time</string>
+    <string name="onb_sleep_duration">%1$d hours of sleep</string>
     <string name="onb_modules_title">Choose your starting modules</string>
     <string name="onb_body_fat_title">Body fat percentage</string>
     <string name="onb_composition_source">How was it measured?</string>
@@ -166,8 +173,6 @@
     <string name="onb_cycle_switch">Track my cycle</string>
     <string name="onb_goal_weight_title">A goal weight, if you have one</string>
     <string name="onb_goal_weight_value">Goal weight</string>
-    <string name="onb_goal_date_title">Target date</string>
-    <string name="onb_goal_date_placeholder">YYYY-MM-DD</string>
     <string name="onb_finish_title">You are set up</string>
     <string name="onb_finish_body">Saved on this phone.</string>
     <string name="onb_age_blocked_title">openHealth is for people aged 16 and over</string>

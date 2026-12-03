@@ -9,14 +9,14 @@
     android:viewportHeight="108">
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M54,86 C49,81 22,63 22,42 C22,31 30,23 41,23 C47,23 52,27 54,33 C56,27 61,23 67,23 C78,23 86,31 86,42 C86,63 59,81 54,86 Z"
+        android:pathData="M54,80 C50,77 28,62 28,45 C28,35 35,28 43,28 C46,28 48,29.5 49.5,31 C51,32.5 52,34 54,34 C56,34 57,32.5 58.5,31 C60,29.5 62,28 65,28 C73,28 80,35 80,45 C80,62 58,77 54,80 Z"
         android:strokeColor="@color/oh_splash_mark"
         android:strokeWidth="6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:fillColor="@android:color/transparent"
-        android:pathData="M29,54 H43 L48,44 L56,67 L62,54 H79"
+        android:pathData="M36,54 H44 L48,44 L56,67 L62,54 H72"
         android:strokeColor="@color/oh_splash_mark"
         android:strokeWidth="5"
         android:strokeLineCap="round"

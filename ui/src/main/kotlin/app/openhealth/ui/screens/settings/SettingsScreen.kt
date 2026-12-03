@@ -26,6 +26,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import app.openhealth.ui.components.OhButton
+import app.openhealth.ui.screens.common.pageEdgeShadow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,7 +101,7 @@ private enum class Passphrase { NONE, EXPORT, RESTORE, VERIFY }
 
 /**
  * Settings, opened by the top-bar gear (`DESIGN.md` §14.1, §14.2). One scroll surface
- * of grouped rows; each group opens a sheet, and a destructive action is its own group
+ * of grouped rows; each group pushes a page, and a destructive action is its own group
  * at the bottom, in `red-ink`.
  */
 @Composable
@@ -160,10 +176,26 @@ fun SettingsScreen(
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
+    val motion = OhTheme.motion
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // The page beneath a sub-page drifts back 28 % and dims, the same move the app's
+    // pushed pages make (`DESIGN.md` §6.9).
+    val depth by animateFloatAsState(
+        targetValue = if (sheet == SettingsSheet.NONE) 0f else 1f,
+        animationSpec = tween(
+            motion.duration(if (sheet == SettingsSheet.NONE) motion.pagePop else motion.pagePush),
+            easing = motion.pageEase,
+        ),
+        label = "settingsDepth",
+    )
+    Box(modifier = modifier.fillMaxSize().background(OhTheme.colors.bg)) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .background(OhTheme.colors.bg)
+            .graphicsLayer {
+                translationX = -size.width * UNDER_SHIFT * depth * (if (rtl) -1f else 1f)
+                alpha = 1f - UNDER_DIM * depth
+            }
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(horizontal = OhTheme.space.s6),
@@ -308,90 +340,126 @@ fun SettingsScreen(
         }
     }
 
-    NotificationsSheet(
-        visible = sheet == SettingsSheet.NOTIFICATIONS,
-        state = state,
-        onDismiss = { sheet = SettingsSheet.NONE },
-        onChange = { prefs ->
-            // Ask at the point of use, once a reminder is actually switched on.
-            val wants = prefs.enabled && (prefs.medication || prefs.daily || prefs.weekly)
-            if (wants && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val granted = ContextCompat.checkSelfPermission(
-                    notificationPermissionContext,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
-                if (!granted) {
-                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
+    AnimatedContent(
+        targetState = sheet,
+        modifier = Modifier.fillMaxSize(),
+        transitionSpec = {
+            val forward = targetState != SettingsSheet.NONE
+            val ms = motion.duration(if (forward) motion.pagePush else motion.pagePop)
+            val sign = if (rtl) -1 else 1
+            if (forward) {
+                slideInHorizontally(tween(ms, easing = motion.pageEase)) { it * sign } togetherWith
+                    ExitTransition.KeepUntilTransitionsFinished
+            } else {
+                EnterTransition.None togetherWith
+                    slideOutHorizontally(tween(ms, easing = motion.pageEase)) { it * sign }
             }
-            onNotifications(prefs)
         },
-    )
-    ProfileSheet(
-        visible = sheet == SettingsSheet.PROFILE,
-        state = state,
-        onDismiss = { sheet = SettingsSheet.NONE },
-        onSave = {
-            onSaveProfile(it)
-            sheet = SettingsSheet.NONE
-        },
-    )
-    ModulesSheet(
-        visible = sheet == SettingsSheet.MODULES,
-        state = state,
-        onDismiss = { sheet = SettingsSheet.NONE },
-        onToggle = onToggleModule,
-        onPreset = onPreset,
-    )
-    DataSheet(
-        visible = sheet == SettingsSheet.DATA,
-        state = state,
-        onDismiss = { sheet = SettingsSheet.NONE },
-        onOpenTimeline = onOpenTimeline,
-        onOpenTrash = onOpenTrash,
-        onOpenReview = onOpenReview,
-        onOpenSync = onOpenSync,
-        onOpenMcp = onOpenMcp,
-        onCompactRaw = onCompactRaw,
-        onExport = {
-            sheet = SettingsSheet.NONE
-            onExternalActivity()
-            createDocument.launch("openHealth-export.ohe")
-        },
-        onRestore = {
-            sheet = SettingsSheet.NONE
-            onExternalActivity()
-            openDocument.launch(arrayOf("application/octet-stream", "*/*"))
-        },
-        onVerify = {
-            sheet = SettingsSheet.NONE
-            onExternalActivity()
-            openVerify.launch(arrayOf("application/octet-stream", "*/*"))
-        },
-        onUndoRestore = onUndoRestore,
-    )
-    AppearanceSheet(
-        visible = sheet == SettingsSheet.APPEARANCE,
-        state = state,
-        onDismiss = { sheet = SettingsSheet.NONE },
-        onTheme = onTheme,
-        onAccent = onAccent,
-        onWeightNeutral = onWeightNeutral,
-        onHighContrast = onHighContrast,
-        onReduceTransparency = onReduceTransparency,
-        onReducedMotion = onReducedMotion,
-    )
-    PrivacySheet(
-        visible = sheet == SettingsSheet.PRIVACY,
-        state = state,
-        onDismiss = { sheet = SettingsSheet.NONE },
-        onAppLock = onAppLock,
-    )
-    AboutSheet(
-        visible = sheet == SettingsSheet.ABOUT,
-        state = state,
-        onDismiss = { sheet = SettingsSheet.NONE },
-    )
+        label = "settingsPage",
+    ) { shown ->
+        when (shown) {
+            SettingsSheet.NOTIFICATIONS -> {
+            NotificationsSheet(
+                visible = true,
+                state = state,
+                onDismiss = { sheet = SettingsSheet.NONE },
+                onChange = { prefs ->
+                    // Ask at the point of use, once a reminder is actually switched on.
+                    val wants = prefs.enabled && (prefs.medication || prefs.daily || prefs.weekly)
+                    if (wants && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val granted = ContextCompat.checkSelfPermission(
+                            notificationPermissionContext,
+                            Manifest.permission.POST_NOTIFICATIONS,
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (!granted) {
+                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
+                    onNotifications(prefs)
+                },
+            )
+            }
+            SettingsSheet.PROFILE -> {
+            ProfileSheet(
+                visible = true,
+                state = state,
+                onDismiss = { sheet = SettingsSheet.NONE },
+                onSave = {
+                    onSaveProfile(it)
+                    sheet = SettingsSheet.NONE
+                },
+            )
+            }
+            SettingsSheet.MODULES -> {
+            ModulesSheet(
+                visible = true,
+                state = state,
+                onDismiss = { sheet = SettingsSheet.NONE },
+                onToggle = onToggleModule,
+                onPreset = onPreset,
+            )
+            }
+            SettingsSheet.DATA -> {
+            DataSheet(
+                visible = true,
+                state = state,
+                onDismiss = { sheet = SettingsSheet.NONE },
+                onOpenTimeline = onOpenTimeline,
+                onOpenTrash = onOpenTrash,
+                onOpenReview = onOpenReview,
+                onOpenSync = onOpenSync,
+                onOpenMcp = onOpenMcp,
+                onCompactRaw = onCompactRaw,
+                onExport = {
+                    sheet = SettingsSheet.NONE
+                    onExternalActivity()
+                    createDocument.launch("openHealth-export.ohe")
+                },
+                onRestore = {
+                    sheet = SettingsSheet.NONE
+                    onExternalActivity()
+                    openDocument.launch(arrayOf("application/octet-stream", "*/*"))
+                },
+                onVerify = {
+                    sheet = SettingsSheet.NONE
+                    onExternalActivity()
+                    openVerify.launch(arrayOf("application/octet-stream", "*/*"))
+                },
+                onUndoRestore = onUndoRestore,
+            )
+            }
+            SettingsSheet.APPEARANCE -> {
+            AppearanceSheet(
+                visible = true,
+                state = state,
+                onDismiss = { sheet = SettingsSheet.NONE },
+                onTheme = onTheme,
+                onAccent = onAccent,
+                onWeightNeutral = onWeightNeutral,
+                onHighContrast = onHighContrast,
+                onReduceTransparency = onReduceTransparency,
+                onReducedMotion = onReducedMotion,
+            )
+            }
+            SettingsSheet.PRIVACY -> {
+            PrivacySheet(
+                visible = true,
+                state = state,
+                onDismiss = { sheet = SettingsSheet.NONE },
+                onAppLock = onAppLock,
+            )
+            }
+            SettingsSheet.ABOUT -> {
+            AboutSheet(
+                visible = true,
+                state = state,
+                onDismiss = { sheet = SettingsSheet.NONE },
+            )
+            }
+            else -> Spacer(Modifier)
+        }
+    }
+    }
     PassphraseSheet(
         target = passphrase,
         onDismiss = { passphrase = Passphrase.NONE },
@@ -599,7 +667,7 @@ private fun ProfileSheet(
     // typed value is sent back, so a units change never writes a weigh-in.
     var heightTyped by remember(state.profileName) { mutableStateOf(false) }
     var weightTyped by remember(state.profileName) { mutableStateOf(false) }
-    OhModalSheet(
+    SettingsSubPage(
         visible = true,
         onDismiss = onDismiss,
         title = stringResource(R.string.settings_profile_title),
@@ -755,7 +823,7 @@ private fun ModulesSheet(
     onPreset: (ModulePreset) -> Unit,
 ) {
     if (!visible) return
-    OhModalSheet(
+    SettingsSubPage(
         visible = true,
         onDismiss = onDismiss,
         title = stringResource(R.string.settings_modules),
@@ -811,7 +879,7 @@ private fun DataSheet(
 ) {
     if (!visible) return
     var confirmCompact by remember { mutableStateOf(false) }
-    OhModalSheet(
+    SettingsSubPage(
         visible = true,
         onDismiss = onDismiss,
         title = stringResource(R.string.settings_data),
@@ -973,7 +1041,7 @@ private fun NotificationsSheet(
 ) {
     if (!visible) return
     val prefs = state.notifications
-    OhModalSheet(
+    SettingsSubPage(
         visible = true,
         onDismiss = onDismiss,
         title = stringResource(R.string.settings_notifications),
@@ -1095,7 +1163,7 @@ private fun AppearanceSheet(
     onReducedMotion: (Boolean) -> Unit,
 ) {
     if (!visible) return
-    OhModalSheet(
+    SettingsSubPage(
         visible = true,
         onDismiss = onDismiss,
         title = stringResource(R.string.settings_appearance),
@@ -1207,7 +1275,7 @@ private fun PrivacySheet(
     onAppLock: (Boolean) -> Unit,
 ) {
     if (!visible) return
-    OhModalSheet(
+    SettingsSubPage(
         visible = true,
         onDismiss = onDismiss,
         title = stringResource(R.string.settings_privacy),
@@ -1240,7 +1308,7 @@ private fun PrivacySheet(
 @Composable
 private fun AboutSheet(visible: Boolean, state: SettingsState, onDismiss: () -> Unit) {
     if (!visible) return
-    OhModalSheet(
+    SettingsSubPage(
         visible = true,
         onDismiss = onDismiss,
         title = stringResource(R.string.settings_about),
@@ -1462,3 +1530,59 @@ private fun convertMass(text: String, from: UnitSystem, to: UnitSystem): String 
     }
     return String.format(java.util.Locale.getDefault(), "%.1f", converted)
 }
+
+/**
+ * A Settings group as a full page: it pushes in from the inline end over Settings, with
+ * its own header and back arrow, and leaves the same way. `visible`, `cancelLabel` and
+ * `onCancel` exist so a group reads like the sheet it replaced; the back arrow is the
+ * close.
+ */
+@Suppress("UNUSED_PARAMETER")
+@Composable
+private fun SettingsSubPage(
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    title: String,
+    primaryLabel: String? = null,
+    primaryEnabled: Boolean = true,
+    onPrimary: (() -> Unit)? = null,
+    cancelLabel: String? = null,
+    onCancel: (() -> Unit)? = null,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    BackHandler(onBack = onDismiss)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(OhTheme.colors.bg)
+            .pageEdgeShadow()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .imePadding(),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = OhTheme.space.s6)) {
+            OhPageHeader(title = title, onBack = onDismiss)
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = OhTheme.space.s6),
+            content = content,
+        )
+        if (primaryLabel != null) {
+            OhButton(
+                text = primaryLabel,
+                onClick = { onPrimary?.invoke() },
+                enabled = primaryEnabled,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = OhTheme.space.s6, vertical = OhTheme.space.s5),
+            )
+        }
+    }
+}
+
+private const val UNDER_SHIFT = 0.28f
+private const val UNDER_DIM = 0.3f

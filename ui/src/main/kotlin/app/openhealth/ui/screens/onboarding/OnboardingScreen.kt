@@ -1,6 +1,14 @@
 package app.openhealth.ui.screens.onboarding
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,11 +25,18 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -32,7 +47,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import app.openhealth.core.formula.ActivityLevel
 import app.openhealth.core.formula.SexAtBirth
 import app.openhealth.core.preferences.DietaryPattern
@@ -50,15 +68,20 @@ import app.openhealth.ui.components.OhChipStrip
 import app.openhealth.ui.components.OhIconButton
 import app.openhealth.ui.components.OhInsetGroup
 import app.openhealth.ui.components.OhRow
-import app.openhealth.ui.components.OhStepper
+import app.openhealth.ui.components.rememberInteraction
 import app.openhealth.ui.components.OhSwitch
 import app.openhealth.ui.components.OhTextField
 import app.openhealth.ui.icons.OhIcon
 import app.openhealth.ui.icons.OhIcons
 import app.openhealth.ui.screens.common.OhProgressLine
+import app.openhealth.ui.screens.common.CalendarSheet
 import app.openhealth.ui.screens.common.hourOf
+import app.openhealth.ui.screens.common.observedLocale
 import app.openhealth.ui.theme.OhTheme
 import app.openhealth.ui.theme.OhWeight
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 /**
  * The onboarding flow of `pr.md` §6.1. One question per screen, a quiet Skip that is
@@ -95,6 +118,7 @@ fun OnboardingScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(top = OhTheme.space.s7)
                 .height(OhTheme.dims.touchTarget)
                 .padding(horizontal = OhTheme.space.s6),
             verticalAlignment = Alignment.CenterVertically,
@@ -119,125 +143,146 @@ fun OnboardingScreen(
             }
         }
         OhProgressLine(fraction = step.progress())
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = OhTheme.space.s6)
-                .padding(bottom = OhTheme.dims.screenBottomReserve),
-        ) {
-            Spacer(Modifier.height(OhTheme.space.s7))
-            when (step) {
-                OnboardingStep.Welcome -> Welcome(onNext = onNext)
-                OnboardingStep.Name -> NameStep(answers, onChange, issue)
-                OnboardingStep.BirthDate -> BirthDateStep(answers, onChange, issue)
-                OnboardingStep.Sex -> SexStep(answers, onChange)
-                OnboardingStep.Height -> MeasureStep(
-                    title = stringResource(R.string.onb_height_title),
-                    subtitle = null,
-                    value = answers.height,
-                    unit = if (answers.units == UnitSystem.IMPERIAL) {
-                        stringResource(R.string.unit_inches)
-                    } else {
-                        stringResource(R.string.unit_cm)
-                    },
-                    onChange = { onChange(answers.copy(height = it)) },
-                    issue = issue,
-                    header = true,
+        val motion = OhTheme.motion
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        AnimatedContent(
+            targetState = step,
+            modifier = Modifier.weight(1f),
+            transitionSpec = {
+                // Forward slides in from the inline end, back from the inline start; the
+                // page that leaves drifts a third of the width the other way and fades.
+                val forward = targetState.ordinal >= initialState.ordinal
+                val sign = (if (forward) 1 else -1) * (if (rtl) -1 else 1)
+                val spec = tween<IntOffset>(motion.duration(motion.pagePush), easing = motion.ease)
+                val fade = tween<Float>(motion.duration(motion.pagePush), easing = motion.ease)
+                (
+                    slideInHorizontally(spec) { it * sign / STEP_DRIFT } + fadeIn(fade)
+                    ).togetherWith(
+                    slideOutHorizontally(spec) { -it * sign / STEP_DRIFT } + fadeOut(fade),
                 )
-                OnboardingStep.Weight -> MeasureStep(
-                    title = stringResource(R.string.onb_weight_title),
-                    subtitle = null,
-                    value = answers.weight,
-                    unit = if (answers.units == UnitSystem.IMPERIAL) {
-                        stringResource(R.string.unit_pounds)
-                    } else {
-                        stringResource(R.string.unit_kg)
-                    },
-                    onChange = { onChange(answers.copy(weight = it)) },
-                    issue = issue,
-                    header = true,
-                )
-                OnboardingStep.Units -> UnitsStep(answers, onChange)
-                OnboardingStep.Goal -> GoalStep(answers, onChange, weightLossAllowed)
-                OnboardingStep.WeightNeutral -> WeightNeutralStep(answers, onChange)
-                OnboardingStep.TierTwoIntro -> TierIntro(
-                    title = stringResource(R.string.onb_tier_two_title),
-                    body = stringResource(R.string.onb_tier_two_body),
-                )
-                OnboardingStep.Activity -> ActivityStep(answers, onChange)
-                OnboardingStep.Experience -> ExperienceStep(answers, onChange)
-                OnboardingStep.Equipment -> EquipmentStep(answers, onChange)
-                OnboardingStep.Diet -> DietStep(answers, onChange)
-                OnboardingStep.Allergies -> TextStep(
-                    title = stringResource(R.string.onb_allergies_title),
-                    subtitle = null,
-                    value = answers.allergies,
-                    onChange = { onChange(answers.copy(allergies = it)) },
-                )
-                OnboardingStep.Sleep -> SleepStep(answers, onChange)
-                OnboardingStep.Modules -> ModulesStep(answers, onChange)
-                OnboardingStep.TierThreeIntro -> TierIntro(
-                    title = stringResource(R.string.onb_tier_three_title),
-                    body = stringResource(R.string.onb_tier_three_body),
-                )
-                OnboardingStep.BodyFat -> BodyFatStep(answers, onChange, issue)
-                OnboardingStep.RestingHeartRate -> MeasureStep(
-                    title = stringResource(R.string.onb_rhr_title),
-                    subtitle = null,
-                    value = answers.restingHeartRate,
-                    unit = stringResource(R.string.unit_bpm),
-                    onChange = { onChange(answers.copy(restingHeartRate = it)) },
-                    issue = issue,
-                    header = true,
-                )
-                OnboardingStep.BloodPressure -> BloodPressureStep(answers, onChange, issue)
-                OnboardingStep.Measurements -> MeasurementsStep(answers, onChange, issue)
-                OnboardingStep.Injuries -> TextStep(
-                    title = stringResource(R.string.onb_injuries_title),
-                    subtitle = null,
-                    value = answers.injuries,
-                    onChange = { onChange(answers.copy(injuries = it)) },
-                    multiline = true,
-                )
-                OnboardingStep.Medications -> TextStep(
-                    title = stringResource(R.string.onb_medications_title),
-                    subtitle = null,
-                    value = answers.medications,
-                    onChange = { onChange(answers.copy(medications = it)) },
-                    multiline = true,
-                )
-                OnboardingStep.Cycle -> CycleStep(answers, onChange)
-                OnboardingStep.GoalWeight -> GoalWeightStep(answers, onChange, issue)
-                OnboardingStep.Finish -> FinishStep()
-            }
-            if (issue == OnboardingIssue.REQUIRED || issue == OnboardingIssue.GOAL_REQUIRED) {
-                Spacer(Modifier.height(OhTheme.space.s5))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OhIcon(
-                        icon = OhIcons.warning,
-                        contentDescription = null,
-                        size = OhTheme.dims.glyphInline,
-                        tint = OhTheme.colors.redInk,
-                    )
-                    Spacer(Modifier.width(OhTheme.space.s1))
-                    Text(
-                        text = stringResource(
-                            if (issue == OnboardingIssue.GOAL_REQUIRED) {
-                                R.string.onb_goal_required
-                            } else {
-                                R.string.onb_required
-                            },
-                        ),
-                        style = OhTheme.type.footnote,
-                        color = OhTheme.colors.redInk,
-                        modifier = Modifier.semantics {
-                            liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
+            },
+            label = "onboardingStep",
+        ) { shown ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = OhTheme.space.s6)
+                    .padding(bottom = OhTheme.dims.screenBottomReserve),
+            ) {
+                Spacer(Modifier.height(OhTheme.space.s7))
+                when (shown) {
+                    OnboardingStep.Welcome -> Welcome(onNext = onNext)
+                    OnboardingStep.Name -> NameStep(answers, onChange, issue)
+                    OnboardingStep.BirthDate -> BirthDateStep(answers, onChange, issue)
+                    OnboardingStep.Sex -> SexStep(answers, onChange)
+                    OnboardingStep.Height -> MeasureStep(
+                        title = stringResource(R.string.onb_height_title),
+                        subtitle = null,
+                        value = answers.height,
+                        unit = if (answers.units == UnitSystem.IMPERIAL) {
+                            stringResource(R.string.unit_inches)
+                        } else {
+                            stringResource(R.string.unit_cm)
                         },
+                        onChange = { onChange(answers.copy(height = it)) },
+                        issue = issue,
+                        header = true,
                     )
+                    OnboardingStep.Weight -> MeasureStep(
+                        title = stringResource(R.string.onb_weight_title),
+                        subtitle = null,
+                        value = answers.weight,
+                        unit = if (answers.units == UnitSystem.IMPERIAL) {
+                            stringResource(R.string.unit_pounds)
+                        } else {
+                            stringResource(R.string.unit_kg)
+                        },
+                        onChange = { onChange(answers.copy(weight = it)) },
+                        issue = issue,
+                        header = true,
+                    )
+                    OnboardingStep.Units -> UnitsStep(answers, onChange)
+                    OnboardingStep.Goal -> GoalStep(answers, onChange, weightLossAllowed)
+                    OnboardingStep.WeightNeutral -> WeightNeutralStep(answers, onChange)
+                    OnboardingStep.TierTwoIntro -> TierIntro(
+                        title = stringResource(R.string.onb_tier_two_title),
+                        body = stringResource(R.string.onb_tier_two_body),
+                    )
+                    OnboardingStep.Activity -> ActivityStep(answers, onChange)
+                    OnboardingStep.Experience -> ExperienceStep(answers, onChange)
+                    OnboardingStep.Equipment -> EquipmentStep(answers, onChange)
+                    OnboardingStep.Diet -> DietStep(answers, onChange)
+                    OnboardingStep.Allergies -> TextStep(
+                        title = stringResource(R.string.onb_allergies_title),
+                        subtitle = null,
+                        value = answers.allergies,
+                        onChange = { onChange(answers.copy(allergies = it)) },
+                    )
+                    OnboardingStep.Sleep -> SleepStep(answers, onChange)
+                    OnboardingStep.Modules -> ModulesStep(answers, onChange)
+                    OnboardingStep.TierThreeIntro -> TierIntro(
+                        title = stringResource(R.string.onb_tier_three_title),
+                        body = stringResource(R.string.onb_tier_three_body),
+                    )
+                    OnboardingStep.BodyFat -> BodyFatStep(answers, onChange, issue)
+                    OnboardingStep.RestingHeartRate -> MeasureStep(
+                        title = stringResource(R.string.onb_rhr_title),
+                        subtitle = null,
+                        value = answers.restingHeartRate,
+                        unit = stringResource(R.string.unit_bpm),
+                        onChange = { onChange(answers.copy(restingHeartRate = it)) },
+                        issue = issue,
+                        header = true,
+                    )
+                    OnboardingStep.BloodPressure -> BloodPressureStep(answers, onChange, issue)
+                    OnboardingStep.Measurements -> MeasurementsStep(answers, onChange, issue)
+                    OnboardingStep.Injuries -> TextStep(
+                        title = stringResource(R.string.onb_injuries_title),
+                        subtitle = null,
+                        value = answers.injuries,
+                        onChange = { onChange(answers.copy(injuries = it)) },
+                        multiline = true,
+                    )
+                    OnboardingStep.Medications -> TextStep(
+                        title = stringResource(R.string.onb_medications_title),
+                        subtitle = null,
+                        value = answers.medications,
+                        onChange = { onChange(answers.copy(medications = it)) },
+                        multiline = true,
+                    )
+                    OnboardingStep.Cycle -> CycleStep(answers, onChange)
+                    OnboardingStep.GoalWeight -> GoalWeightStep(answers, onChange, issue)
+                    OnboardingStep.Finish -> FinishStep()
                 }
+                if (issue == OnboardingIssue.REQUIRED || issue == OnboardingIssue.GOAL_REQUIRED) {
+                    Spacer(Modifier.height(OhTheme.space.s5))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OhIcon(
+                            icon = OhIcons.warning,
+                            contentDescription = null,
+                            size = OhTheme.dims.glyphInline,
+                            tint = OhTheme.colors.redInk,
+                        )
+                        Spacer(Modifier.width(OhTheme.space.s1))
+                        Text(
+                            text = stringResource(
+                                if (issue == OnboardingIssue.GOAL_REQUIRED) {
+                                    R.string.onb_goal_required
+                                } else {
+                                    R.string.onb_required
+                                },
+                            ),
+                            style = OhTheme.type.footnote,
+                            color = OhTheme.colors.redInk,
+                            modifier = Modifier.semantics {
+                                liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
+                            },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(OhTheme.space.s8))
             }
-            Spacer(Modifier.height(OhTheme.space.s8))
         }
         Column(
             modifier = Modifier
@@ -318,20 +363,51 @@ private fun BirthDateStep(
     onChange: (OnboardingAnswers) -> Unit,
     issue: OnboardingIssue?,
 ) {
+    val locale = observedLocale()
+    var open by remember { mutableStateOf(false) }
+    val today = remember { LocalDate.now() }
+    val picked = remember(answers.birthDate) {
+        runCatching { LocalDate.parse(answers.birthDate) }.getOrNull()
+    }
     QuestionHeader(
         title = stringResource(R.string.onb_birth_title),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
-    OhTextField(
-        value = answers.birthDate,
-        onValueChange = { onChange(answers.copy(birthDate = it)) },
-        placeholder = stringResource(R.string.onb_birth_placeholder),
-        contentDescription = stringResource(R.string.onb_birth_title),
-        error = when (issue) {
-            OnboardingIssue.DATE_INVALID -> stringResource(R.string.onb_birth_invalid)
-            OnboardingIssue.DATE_UNDER_SIXTEEN -> stringResource(R.string.onb_birth_under_sixteen)
-            else -> null
+    OhInsetGroup {
+        OhRow(
+            title = picked?.format(
+                DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale),
+            ) ?: stringResource(R.string.onb_birth_choose),
+            showChevron = true,
+            onClick = { open = true },
+        )
+    }
+    val error = when (issue) {
+        OnboardingIssue.DATE_INVALID -> stringResource(R.string.onb_birth_choose)
+        OnboardingIssue.DATE_UNDER_SIXTEEN -> stringResource(R.string.onb_birth_under_sixteen)
+        else -> null
+    }
+    if (error != null) {
+        Spacer(Modifier.height(OhTheme.space.s2))
+        Text(
+            text = error,
+            style = OhTheme.type.footnote,
+            color = OhTheme.colors.redInk,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
+    CalendarSheet(
+        visible = open,
+        title = stringResource(R.string.onb_birth_sheet_title),
+        selected = picked,
+        min = today.minusYears(MAX_AGE_YEARS),
+        max = today,
+        startAt = today.minusYears(DEFAULT_AGE_YEARS),
+        onPick = {
+            onChange(answers.copy(birthDate = it.toString()))
+            open = false
         },
+        onDismiss = { open = false },
     )
 }
 
@@ -526,29 +602,104 @@ private fun DietStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -
 
 @Composable
 private fun SleepStep(answers: OnboardingAnswers, onChange: (OnboardingAnswers) -> Unit) {
+    val wakeOptions = SleepWindow.wakeOptions(answers.sleepStartHour)
     QuestionHeader(
         title = stringResource(R.string.onb_sleep_title),
     )
     Spacer(Modifier.height(OhTheme.space.s7))
+    HourChoices(
+        label = stringResource(R.string.onb_sleep_bedtime),
+        hours = SleepWindow.bedtimeHours,
+        selected = answers.sleepStartHour,
+        onSelect = {
+            onChange(
+                answers.copy(
+                    sleepStartHour = it,
+                    sleepEndHour = SleepWindow.coerceWake(it, answers.sleepEndHour),
+                ),
+            )
+        },
+    )
+    Spacer(Modifier.height(OhTheme.space.s7))
+    HourChoices(
+        label = stringResource(R.string.onb_sleep_wake),
+        hours = wakeOptions,
+        selected = answers.sleepEndHour,
+        onSelect = { onChange(answers.copy(sleepEndHour = it)) },
+    )
+    Spacer(Modifier.height(OhTheme.space.s7))
     Text(
-        text = stringResource(R.string.onb_sleep_bedtime),
+        text = stringResource(
+            R.string.onb_sleep_duration,
+            SleepWindow.duration(answers.sleepStartHour, answers.sleepEndHour),
+        ),
         style = OhTheme.type.subhead,
         color = OhTheme.colors.label2,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
-    HourStepper(
-        hour = answers.sleepStartHour,
-        onChange = { onChange(answers.copy(sleepStartHour = it)) },
-    )
-    Spacer(Modifier.height(OhTheme.space.s5))
-    Text(
-        text = stringResource(R.string.onb_sleep_wake),
-        style = OhTheme.type.subhead,
-        color = OhTheme.colors.label2,
-    )
-    HourStepper(
-        hour = answers.sleepEndHour,
-        onChange = { onChange(answers.copy(sleepEndHour = it)) },
-    )
+}
+
+/** A labelled grid of hours, three to a row; one tap sets one hour, nothing repeats. */
+@Composable
+private fun HourCell(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = OhTheme.colors
+    Box(
+        modifier = modifier
+            .height(OhTheme.dims.touchTarget)
+            .clip(RoundedCornerShape(OhTheme.radius.full))
+            .background(if (selected) colors.acc else colors.surface)
+            .selectable(
+                selected = selected,
+                interactionSource = rememberInteraction(),
+                indication = null,
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = OhTheme.type.subhead.copy(
+                fontWeight = if (selected) OhWeight.medium else OhWeight.regular,
+            ),
+            color = if (selected) colors.onAcc else colors.label,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun HourChoices(
+    label: String,
+    hours: List<Int>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+) {
+    Text(text = label, style = OhTheme.type.subhead, color = OhTheme.colors.label2)
+    Spacer(Modifier.height(OhTheme.space.s3))
+    Column(
+        modifier = Modifier.selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(OhTheme.space.s3),
+    ) {
+        hours.chunked(HOUR_COLUMNS).forEach { rowHours ->
+            Row(horizontalArrangement = Arrangement.spacedBy(OhTheme.space.s3)) {
+                rowHours.forEach { hour ->
+                    HourCell(
+                        text = hourOf(hour),
+                        selected = hour == selected,
+                        onClick = { onSelect(hour) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                repeat(HOUR_COLUMNS - rowHours.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
 }
 
 @Composable
@@ -746,23 +897,6 @@ private fun GoalWeightStep(
         onChange = { onChange(answers.copy(goalWeight = it)) },
         issue = issue,
     )
-    Spacer(Modifier.height(OhTheme.space.s5))
-    Text(
-        text = stringResource(R.string.onb_goal_date_title),
-        style = OhTheme.type.subhead,
-        color = OhTheme.colors.label2,
-    )
-    OhTextField(
-        value = answers.goalDate,
-        onValueChange = { onChange(answers.copy(goalDate = it)) },
-        placeholder = stringResource(R.string.onb_goal_date_placeholder),
-        contentDescription = stringResource(R.string.onb_goal_date_title),
-        error = if (issue == OnboardingIssue.DATE_INVALID) {
-            stringResource(R.string.onb_birth_invalid)
-        } else {
-            null
-        },
-    )
 }
 
 @Composable
@@ -914,15 +1048,6 @@ private fun TextStep(
     )
 }
 
-@Composable
-private fun HourStepper(hour: Int, onChange: (Int) -> Unit) {
-    OhStepper(
-        value = hourOf(hour),
-        onDecrement = { onChange(previousHour(hour)) },
-        onIncrement = { onChange(nextHour(hour)) },
-    )
-}
-
 private fun OnboardingStep.progress(): Float {
     val index = ordinal.toFloat()
     val last = (OnboardingStep.entries.size - 1).toFloat()
@@ -997,8 +1122,7 @@ private fun ModulePreset.label(): String = stringResource(
     },
 )
 
-private fun previousHour(hour: Int): Int = (hour + HOURS_PER_DAY - 1) % HOURS_PER_DAY
-
-private fun nextHour(hour: Int): Int = (hour + 1) % HOURS_PER_DAY
-
-private const val HOURS_PER_DAY = 24
+private const val HOUR_COLUMNS = 3
+private const val MAX_AGE_YEARS = 120L
+private const val DEFAULT_AGE_YEARS = 30L
+private const val STEP_DRIFT = 3
