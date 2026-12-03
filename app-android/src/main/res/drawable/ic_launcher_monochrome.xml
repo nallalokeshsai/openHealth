@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The monochrome sibling of the mark for themed icons (Android 13+). An outline
+     keeps the pulse visible once the system tints the silhouette. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M54,80 C50,77 28,62 28,45 C28,35 35,28 43,28 C46,28 48,29.5 49.5,31 C51,32.5 52,34 54,34 C56,34 57,32.5 58.5,31 C60,29.5 62,28 65,28 C73,28 80,35 80,45 C80,62 58,77 54,80 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M37,53 H45 L49,46 L56,63 L61,53 H71"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

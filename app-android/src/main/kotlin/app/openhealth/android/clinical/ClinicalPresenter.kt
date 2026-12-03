@@ -157,7 +157,7 @@ class ClinicalPresenter(
                         id = episode.id,
                         kind = ClinicalKind.EPISODE,
                         title = episode.symptomName,
-                        subtitle = episode.localDate.toString(),
+                        subtitle = displayDate(episode.localDate),
                         value = context.getString(
                             R.string.clinical_severity_of_ten,
                             episode.severity,
@@ -178,7 +178,7 @@ class ClinicalPresenter(
                         title = lab.analyte.display,
                         subtitle = listOfNotNull(
                             lab.labName,
-                            lab.provenance.localDate.toString(),
+                            displayDate(lab.provenance.localDate),
                         ).joinToString(" · "),
                         value = "${number(lab.value, lab.analyte.decimals)} ${lab.unit.ucum}",
                         deletable = true,
@@ -247,7 +247,7 @@ class ClinicalPresenter(
                 labs.size,
                 episodes.size,
             ),
-            note = context.getString(R.string.clinical_note),
+            note = "",
         )
     }
 
@@ -344,7 +344,6 @@ class ClinicalPresenter(
             ),
             saveLabel = context.getString(R.string.clinical_save),
             deleteLabel = if (med != null) context.getString(R.string.clinical_delete) else null,
-            note = context.getString(R.string.clinical_medication_note),
             canLogDose = med != null,
         )
     }
@@ -397,7 +396,6 @@ class ClinicalPresenter(
             } else {
                 null
             },
-            note = context.getString(R.string.clinical_symptom_note),
         )
     }
 
@@ -448,7 +446,6 @@ class ClinicalPresenter(
             ),
             saveLabel = context.getString(R.string.clinical_save),
             deleteLabel = if (lab != null) context.getString(R.string.clinical_delete) else null,
-            note = context.getString(R.string.clinical_lab_note),
         )
     }
 
@@ -877,7 +874,7 @@ class ClinicalPresenter(
         val rows = nights.sortedByDescending { it.localDate }.map { night ->
             val window = sleepWindow(night)
             SleepNightRow(
-                date = night.localDate.toString(),
+                date = displayDate(night.localDate),
                 asleep = duration(night.totals.asleepMinutes),
                 bedtime = window.first?.toLocalDateTime(zone)?.time?.text().orEmpty(),
                 wake = window.second?.toLocalDateTime(zone)?.time?.text().orEmpty(),
@@ -909,16 +906,16 @@ class ClinicalPresenter(
             consistencyBedValue = consistency.bedtimeSdMinutes?.let(::duration) ?: dash(),
             consistencyWakeLabel = context.getString(R.string.clinical_sleep_wake_sd),
             consistencyWakeValue = consistency.wakeSdMinutes?.let(::duration) ?: dash(),
-            consistencyNote = context.getString(R.string.clinical_sleep_consistency_note),
+            consistencyNote = "",
             nights = rows,
             stages = stageRows,
-            stagesNote = context.getString(R.string.clinical_sleep_stages_note),
+            stagesNote = "",
             accessible = accessible,
             emptyTitle = context.getString(R.string.clinical_sleep_empty_title),
             emptyBody = context.getString(R.string.clinical_sleep_empty_body),
-            qualityLabel = context.getString(R.string.clinical_sleep_quality_label),
+            qualityLabel = "",
             addQualityLabel = context.getString(R.string.clinical_sleep_add_quality),
-            reminder = context.getString(R.string.clinical_sleep_note),
+            reminder = "",
         )
     }
 
@@ -1031,7 +1028,7 @@ class ClinicalPresenter(
             title = context.getString(R.string.clinical_reports_title),
             ranges = RANGES.map { ReportRangeModel(it, rangeLabel(it)) },
             selectedRange = RANGES.indexOf(days).coerceAtLeast(0),
-            rangeNote = context.getString(R.string.clinical_report_range_note),
+            rangeNote = "",
             generatedLabel = context.getString(
                 R.string.clinical_report_generated,
                 report.generatedAt.toLocalDateTime(zone).date.toString(),
@@ -1216,7 +1213,6 @@ class ClinicalPresenter(
                 items += WeeklyReviewItemModel(
                     title = context.getString(R.string.clinical_weekly_weight),
                     value = "${if (change >= 0) "+" else ""}${number(change, 1)} kg",
-                    note = context.getString(R.string.clinical_weekly_weight_note),
                 )
             }
         }
@@ -1233,7 +1229,6 @@ class ClinicalPresenter(
                         taken,
                         expected,
                     ),
-                    note = context.getString(R.string.clinical_weekly_medication_note),
                 )
             }
         }
@@ -1241,8 +1236,8 @@ class ClinicalPresenter(
             title = context.getString(R.string.clinical_weekly_title),
             weekLabel = context.getString(
                 R.string.clinical_weekly_range,
-                from.toString(),
-                to.toString(),
+                displayDate(from),
+                displayDate(to),
             ),
             items = items,
             accessible = if (items.isEmpty()) {
@@ -1326,6 +1321,16 @@ class ClinicalPresenter(
 
     private fun number(value: Double, decimals: Int): String =
         String.format(java.util.Locale.ROOT, "%.${decimals}f", value)
+
+    /** A calendar day a person reads, never the ISO string the row stores. */
+    private fun displayDate(date: LocalDate): String =
+        java.time.LocalDate.of(date.year, date.monthNumber, date.dayOfMonth)
+            .format(
+                java.time.format.DateTimeFormatter.ofPattern(
+                    "d MMM",
+                    java.util.Locale.getDefault(),
+                ),
+            )
 
     private fun trim(value: Double): String =
         if (value == value.toLong().toDouble()) value.toLong().toString() else value.toString()

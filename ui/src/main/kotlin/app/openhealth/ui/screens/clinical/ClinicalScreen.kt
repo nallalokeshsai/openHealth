@@ -73,11 +73,6 @@ fun ClinicalScreen(
                 )
                 Spacer(Modifier.height(OhTheme.space.s5))
             }
-            Text(
-                text = model.note,
-                style = OhTheme.type.caption,
-                color = OhTheme.colors.label2,
-            )
         }
     }
 }
@@ -203,7 +198,7 @@ fun ClinicalEditorScreen(
                     modifier = Modifier.padding(bottom = OhTheme.space.s3),
                 )
             }
-            model.note?.let { note ->
+            model.note?.takeIf { it.isNotBlank() }?.let { note ->
                 Text(
                     text = note,
                     style = OhTheme.type.caption,

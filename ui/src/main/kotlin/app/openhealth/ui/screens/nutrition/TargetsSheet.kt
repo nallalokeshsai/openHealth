@@ -110,12 +110,6 @@ fun TargetsSheet(model: TargetsModel, onDismiss: () -> Unit, onSave: (TargetsSav
             variant = OhButtonVariant.Quiet,
             size = OhButtonSize.Small,
         )
-        Spacer(Modifier.height(OhTheme.space.s3))
-        androidx.compose.material3.Text(
-            text = stringResource(R.string.nutrition_targets_note),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
     }
 }
 

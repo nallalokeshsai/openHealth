@@ -7,7 +7,6 @@ import androidx.compose.ui.res.stringResource
 import app.openhealth.core.training.PersonalRecordKind
 import app.openhealth.core.training.PlanReason
 import app.openhealth.core.training.ProgressionPolicy
-import app.openhealth.core.training.ProgressionReason
 import app.openhealth.core.training.RoutineSchedule
 import app.openhealth.core.training.rotationLetter
 import app.openhealth.ui.R
@@ -32,19 +31,6 @@ fun progressionPolicyLabel(key: String, incrementKg: Double): String = when (key
         number(incrementKg, 2),
     )
 }
-
-@Composable
-fun progressionReasonLabel(reason: ProgressionReason): String = stringResource(
-    when (reason) {
-        ProgressionReason.FIRST_TIME -> R.string.train_live_reason_first
-        ProgressionReason.COMPLETED_ALL_REPS -> R.string.train_live_reason_all
-        ProgressionReason.COMPLETED_ALL_SETS -> R.string.train_live_reason_sets
-        ProgressionReason.MISSED_REP -> R.string.train_live_reason_missed
-        ProgressionReason.INCOMPLETE_SESSION -> R.string.train_live_reason_incomplete
-        ProgressionReason.STALLED -> R.string.train_live_reason_stalled
-        ProgressionReason.POLICY_OFF -> R.string.train_live_reason_off
-    },
-)
 
 @Composable
 fun personalRecordLabel(kind: PersonalRecordKind): String = stringResource(

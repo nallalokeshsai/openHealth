@@ -49,7 +49,7 @@ fun ActivityListScreen(
             OhCard {
                 OhEmptyState(
                     title = stringResource(R.string.activity_module_off),
-                    body = stringResource(R.string.activity_import_note),
+                    body = stringResource(R.string.activity_module_off_body),
                 )
             }
             return@OhScreen
@@ -69,19 +69,12 @@ fun ActivityListScreen(
                     stringResource(R.string.activity_week_distance),
                 ),
             ),
-            footer = model.note,
         )
         Spacer(Modifier.height(OhTheme.space.s3))
         OhButton(
             text = stringResource(R.string.activity_import),
             onClick = onImport,
             variant = OhButtonVariant.Secondary,
-        )
-        Text(
-            text = stringResource(R.string.activity_import_note),
-            style = OhTheme.type.caption,
-            color = OhTheme.colors.label2,
-            modifier = Modifier.padding(top = OhTheme.space.s1),
         )
         model.message?.let { message ->
             Text(

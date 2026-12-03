@@ -23,7 +23,7 @@
 | B0 | Foundation | Gradle build, toolchain, guards, CI file, licences, log | — |
 | B1 | Design system | `OhTheme`, 19 components, icons, bars, gallery, screenshot tests | B0 |
 | B2 | Core and data | Domain, units, provenance, five-layer schema, rollups, dedup, formulas, export/restore | B0 |
-| B3 | Shell and onboarding | Splash, onboarding, five tabs, top bar, quick-add shell, settings, timeline, demo | B1, B2 |
+| B3 | Shell and onboarding | Splash, onboarding, five tabs, top bar, quick-add shell, settings, timeline | B1, B2 |
 | B4 | Body model and exercise data | Path renderer, fat layer, recovery and plan maps, exercise library | B1, B2 |
 | B5 | Gym training | Routines, session, set logging, rest timer, progression, history, maps on Train | B3, B4 |
 | B6 | Nutrition | Diary, foods, macros and micros, water, barcode, recipes | B3 |
@@ -100,10 +100,10 @@ Ask the owner: nothing; if an exercise or MET source licence is unclear, see `pr
 
 Deliver:
 1. Android 12 SplashScreen API splash, correct on API 28–35, no network wait; first launch routes to onboarding, every later launch to Today.
-2. Onboarding with the three tiers of `pr.md` §6.1, one question per screen, skip always visible, units pre-detected, under-16 blocking, weight-neutral offer, module preset, demo-data row. Every tier-3 field stored with provenance and asked once later where used.
+2. Onboarding with the three tiers of `pr.md` §6.1, one question per screen, skip always visible, units pre-detected, under-16 blocking, weight-neutral offer, module preset (demo-data row removed 2026-11-28). Every tier-3 field stored with provenance and asked once later where used.
 3. Five-tab shell with raised Train, global top bar (app name, date, quick add, settings), predictive back, sheet layer.
 4. Settings (top-bar gear): profile, modules (13 toggles that hide surfaces and keep data), devices placeholder, data (export, restore, Trash), appearance (theme, accent preset), privacy (app lock with `BiometricPrompt`), about; destructive group with tombstone semantics.
-5. Quick-add sheet shell with the six tiles routing to sheets that later phases fill; timeline (every stored event, filterable); demo mode with realistic sample data from `tools/fixtures`; weight-neutral switch that removes the numbers app-wide through one policy object.
+5. Quick-add sheet shell with the six tiles routing to sheets that later phases fill; timeline (every stored event, filterable); demo mode (removed 2026-11-28; no sample data ships); weight-neutral switch that removes the numbers app-wide through one policy object.
 6. Today skeleton in the §14.2 order with real empty states.
 
 Exit (Maestro flows): fresh install to first logged note in under three minutes; relaunch shows splash then Today; turning a module off hides it and re-enabling restores its data; weight-neutral hides every weight, calorie and body-fat value present so far; export then restore from Settings round-trips.

@@ -1,8 +1,10 @@
 # openHealth — Design System
 
-**Version:** 0.7.1
+**Version:** 0.7.2
 **Status:** Living document, first pass
-**Last revision:** 2026-11-27 — B15 adds the coach surface and the external-access surface
+**Last revision:** 2026-11-28 — the Settings groups (profile, modules, notifications, data, appearance, privacy, about) are pushed pages on the §6.9 transition instead of bottom sheets, so opening and leaving one matches every other drill-in; Settings itself drifts back and dims beneath. Previous: 2026-11-28 — page transitions (§6.9) get their own curve, `page-ease`, longer 420 / 380 ms pushes and an edge shadow, because the shared `ease` read as a snap; no new colour, type role, spacing value or component. Previous: 2026-11-28 — the brand mark is decided (§10.5): a geometric heart with
+a pulse line, accent on `bg`, replacing the placeholder ring-and-dot splash and the
+clock-like launcher mark. Previous: 2026-11-27 — B15 adds the coach surface and the external-access surface
 (§14.2): the coach setup, per-category consent, the diff card and the local MCP token list,
 all from existing components. The only new values are copy and the six consent labels; no
 new colour, type role, spacing value, radius or component. Previous: 2026-11-27 — B14 adds the Wear OS companion recipe (§14.6) and the sixth Settings → Devices group (§14.2): one screen,
@@ -952,8 +954,9 @@ haptic. No success modal. A PR adds a gold tag that stays.
 | `ease` | `cubic-bezier(.32,.72,0,1)` | Everything. Decelerating, no overshoot. |
 | `fast` | 140 ms | Press, toggle, chip. |
 | `med` | 220 ms | Toast, card, fade. |
-| `page-push` | 380 ms | Drill in: enters from the inline end, 100 → 0. |
-| `page-pop` | 340 ms | Back: previous page enters from -28 % at 70 % opacity. |
+| `page-ease` | `cubic-bezier(.3,0,.15,1)` | Page push and pop only: a soft start and a long settle. `ease` front-loads a full-screen move into its first 100 ms and reads as a snap. |
+| `page-push` | 420 ms | Drill in on `page-ease`: enters from the inline end, 100 → 0, with a 32 dp edge shadow (`scrim`) on its leading edge; the page beneath drifts to -28 % and dims to 70 %. |
+| `page-pop` | 380 ms | Back on `page-ease`: the page you leave slides off the inline end with its shadow; the previous page enters from -28 % at 70 % opacity. The edge-swipe back follows the finger on the same two moves. |
 | `sheet` | 340 ms | Bottom sheet rise. |
 | `dialog` | 280 ms | 94 % scale + fade. |
 | `progress` | 700 ms | A bar's fill to a new value, `cubic-bezier(.23,1,.32,1)`. |
@@ -1471,17 +1474,18 @@ design.
 
 ### 10.5 Brand mark
 
-The product mark is **not decided** (`pr.md` §13.10) and openGym's logo is not
-ours to copy. Until it is:
+**Decided 2026-11-28 (owner request):** the product mark is a **geometric heart with
+a pulse line**, drawn on the same 24 dp grid as the icons, accent on `bg`, no
+gradient, gloss or shadow. It replaces the placeholder ring-and-dot splash and the
+earlier clock-like launcher mark. The heart is filled in `acc` with the pulse cut in
+`bg`; the monochrome sibling is an outline so themed icons keep the pulse. The app
+icon is the only place the mark may fill the frame.
 
-- In-app use the wordmark "openHealth" set in the UI font at 17/600, lower-case
+- In-app the wordmark stays "openHealth" set in the UI font at 17/600, lower-case
   except the H, in `label`. No custom lettering.
-- If a symbol is needed (app icon, splash), it is a geometric mark in `acc` on
-  `bg`, drawn on the same 24 dp grid as the icons, with no gradient, no gloss
-  and no drop shadow. The app icon is the only place the mark may fill the
-  frame.
-- The mark never appears inside a card, a chart or a report header. The person's
-  data is the identity of a screen, not our logo.
+- If a symbol is needed (app icon, splash), it is the mark above. It never appears
+  inside a card, a chart or a report header. The person's data is the identity of a
+  screen, not our logo.
 - No mascots, no anthropomorphic body parts, no "wellness" leaf.
 
 ---
@@ -1879,8 +1883,7 @@ sits under the header. Nothing the app stores may be missing from it
 **Global: onboarding.** One question per screen: 34/700 question, two to four
 full-width inset rows as answers, a quiet "Skip" always visible, and a 3 dp
 accent progress line under the header (no dots, no percentages). Units and
-locale are pre-detected and shown as the default answer. "Try with sample data"
-is a row, not a modal. The whole flow must survive being completed in under
+locale are pre-detected and shown as the default answer. The "Try with sample data" row was removed 2026-11-28. The whole flow must survive being completed in under
 three minutes with one hand. The tiers are `pr.md` §6.1's: tier 1 (about a
 minute) is required, tier 2 recommended, tier 3 (body fat %, tape measurements,
 resting heart rate, blood pressure, injuries and the rest) is skippable and

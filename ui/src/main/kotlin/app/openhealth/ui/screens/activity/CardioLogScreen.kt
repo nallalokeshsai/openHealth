@@ -92,12 +92,6 @@ fun CardioLogScreen(
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         )
-        Text(
-            text = stringResource(R.string.cardio_distance_optional),
-            style = OhTheme.type.caption,
-            color = OhTheme.colors.label3,
-            modifier = Modifier.padding(top = OhTheme.space.s1),
-        )
         Spacer(Modifier.height(OhTheme.space.s3))
         OhTextField(
             value = averageHeartRate,

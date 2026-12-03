@@ -2,10 +2,8 @@ package app.openhealth.ui.screens.clinical
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -14,8 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import app.openhealth.ui.R
 import app.openhealth.ui.components.OhCard
 import app.openhealth.ui.components.OhInsetGroup
 import app.openhealth.ui.components.OhRow
@@ -64,28 +60,18 @@ fun WeeklyReviewScreen(
                 }
                 return@Column
             }
-            Text(
-                text = model.accessible,
-                style = OhTheme.type.body,
-                color = OhTheme.colors.label2,
-                modifier = Modifier.padding(bottom = OhTheme.space.s4),
-            )
             OhInsetGroup {
                 model.items.forEachIndexed { index, item ->
                     OhRow(
                         title = item.title,
-                        subtitle = item.citation?.let { "${item.note} · $it" } ?: item.note,
+                        subtitle = listOfNotNull(item.note.takeIf { it.isNotBlank() }, item.citation)
+                            .joinToString(" · ")
+                            .ifEmpty { null },
                         value = item.value,
                         showDivider = index != model.items.lastIndex,
                     )
                 }
             }
-            Spacer(Modifier.height(OhTheme.space.s5))
-            Text(
-                text = stringResource(R.string.clinical_weekly_note),
-                style = OhTheme.type.caption,
-                color = OhTheme.colors.label2,
-            )
         }
     }
 }

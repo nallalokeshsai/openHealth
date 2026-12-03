@@ -7,7 +7,7 @@ package app.openhealth.ui.screens.clinical
 data class WeeklyReviewItemModel(
     val title: String,
     val value: String,
-    val note: String,
+    val note: String = "",
     val citation: String? = null,
 )
 

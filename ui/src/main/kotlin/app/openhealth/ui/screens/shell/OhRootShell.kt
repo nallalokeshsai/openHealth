@@ -45,11 +45,7 @@ fun OhRootShell(
             .fillMaxSize()
             .background(OhTheme.colors.bg),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.statusBars),
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
             OhTopBar(
                 appName = appName,
                 dateLabel = dateLabel,

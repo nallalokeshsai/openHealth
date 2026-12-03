@@ -89,12 +89,6 @@ fun BarcodeScanScreen(
                 ) {
                     cameraPreview { code -> onLookup(code) }
                 }
-                Spacer(Modifier.height(OhTheme.space.s3))
-                Text(
-                    text = stringResource(R.string.nutrition_scan_hint),
-                    style = OhTheme.type.footnote,
-                    color = OhTheme.colors.label2,
-                )
                 Spacer(Modifier.height(OhTheme.space.s4))
                 OhButton(
                     text = stringResource(R.string.nutrition_scan_manual),

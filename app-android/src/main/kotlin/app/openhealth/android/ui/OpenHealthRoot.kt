@@ -46,10 +46,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import app.openhealth.R
@@ -108,8 +116,10 @@ import app.openhealth.ui.screens.train.RoutineDetailScreen
 import app.openhealth.ui.screens.train.RoutineEditorScreen
 import app.openhealth.ui.screens.train.SessionSummaryScreen
 import app.openhealth.ui.screens.train.TrainRootScreen
+import app.openhealth.ui.screens.vitals.AddReadingSheet
 import app.openhealth.ui.screens.vitals.PhotoCompareSheet
 import app.openhealth.ui.screens.vitals.VitalDetailScreen
+import app.openhealth.ui.theme.OhMotion
 import app.openhealth.ui.theme.OhTheme
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -166,7 +176,7 @@ fun OpenHealthRoot(container: AppContainer, injected: AppViewModel? = null) {
                     LockScreen(
                         message = state.lockMessage,
                         onUnlock = { activity?.let(viewModel::unlock) },
-                        onDisableLock = viewModel::disableAppLock,
+                        onDisableLock = { activity?.let(viewModel::disableAppLock) },
                     )
                 }
                 !state.onboardingComplete -> {
@@ -187,7 +197,6 @@ fun OpenHealthRoot(container: AppContainer, injected: AppViewModel? = null) {
                         onBack = viewModel::onOnboardingBack,
                         onNext = viewModel::onOnboardingNext,
                         onSkip = viewModel::onOnboardingSkip,
-                        onTryDemo = viewModel::tryDemo,
                     )
                 }
                 else -> AppShell(state, viewModel)
@@ -257,8 +266,30 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
             launchSingleTop = true
         }
     }
-    NavHost(navController = nav, startDestination = TodayRoute) {
-        composable<TodayRoute> {
+    // Every quick-add entry point (top bar sheet, Today's inline tiles) goes through the
+    // same routing: Set starts a live session, everything else opens its own form.
+    val quickAction: (QuickAction?) -> Unit = { action ->
+        if (action == QuickAction.SET) {
+            viewModel.closeQuickAdd()
+            viewModel.startFreestyle()
+            nav.navigate(LiveSessionRoute())
+        } else {
+            viewModel.openQuickAdd(action)
+        }
+    }
+    val motion = OhTheme.motion
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current ==
+        androidx.compose.ui.unit.LayoutDirection.Rtl
+    val transitions = remember(motion, rtl) { PageTransitions(motion, rtl) }
+    NavHost(
+        navController = nav,
+        startDestination = TodayRoute,
+        enterTransition = { transitions.enter(initialState, targetState) },
+        exitTransition = { transitions.exit(initialState, targetState) },
+        popEnterTransition = { transitions.popEnter(initialState, targetState) },
+        popExitTransition = { transitions.popExit(initialState, targetState) },
+    ) {
+        page<TodayRoute> {
             RootFrame(
                 index = 0,
                 date = date,
@@ -275,7 +306,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                     TodayScreen(
                         model = today,
                         displayPolicy = state.preferences.displayPolicy,
-                        onQuickAdd = viewModel::openQuickAdd,
+                        onQuickAdd = quickAction,
                         onOpenTimeline = { nav.navigate(TimelineRoute) },
                         onOpenTrain = { goTab(2) },
                         onOpenNutrition = { viewModel.openQuickAdd(QuickAction.FOOD) },
@@ -294,7 +325,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 }
             }
         }
-        composable<VitalsRoute> {
+        page<VitalsRoute> {
             RootFrame(
                 index = 1,
                 date = date,
@@ -329,7 +360,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 }
             }
         }
-        composable<VitalDetailRoute> { entry ->
+        page<VitalDetailRoute> { entry ->
             val type = runCatching {
                 ObservationType.valueOf(entry.toRoute<VitalDetailRoute>().type)
             }.getOrNull()
@@ -354,7 +385,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<TrainRoute> {
+        page<TrainRoute> {
             RootFrame(
                 index = 2,
                 date = date,
@@ -410,7 +441,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 }
             }
         }
-        composable<NutritionRoute> {
+        page<NutritionRoute> {
             RootFrame(
                 index = 3,
                 date = date,
@@ -448,7 +479,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 }
             }
         }
-        composable<BarcodeRoute> {
+        page<BarcodeRoute> {
             LaunchedEffect(Unit) {
                 if (state.barcode == null) viewModel.startBarcode()
             }
@@ -482,7 +513,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 },
             )
         }
-        composable<FoodEditorRoute> { entry ->
+        page<FoodEditorRoute> { entry ->
             val route = entry.toRoute<FoodEditorRoute>()
             LaunchedEffect(route.foodId, route.recipe, route.barcode) {
                 if (state.foodEditor == null) {
@@ -531,7 +562,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 Loading()
             }
         }
-        composable<MicrosRoute> { entry ->
+        page<MicrosRoute> { entry ->
             val route = entry.toRoute<MicrosRoute>()
             LaunchedEffect(route.date) { viewModel.openMicros(LocalDate.parse(route.date)) }
             val micros = state.micros
@@ -547,7 +578,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 Loading()
             }
         }
-        composable<StatsRoute> {
+        page<StatsRoute> {
             RootFrame(
                 index = 4,
                 date = date,
@@ -566,7 +597,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 }
             }
         }
-        composable<RoutineRoute> { entry ->
+        page<RoutineRoute> { entry ->
             val id = entry.toRoute<RoutineRoute>().id
             LaunchedEffect(id) { viewModel.openRoutine(id) }
             val routine = state.routine
@@ -593,7 +624,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<RoutineEditorRoute> { entry ->
+        page<RoutineEditorRoute> { entry ->
             val id = entry.toRoute<RoutineEditorRoute>().id
             LaunchedEffect(id) { viewModel.openEditor(id) }
             val editor = state.editor
@@ -616,7 +647,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<LiveSessionRoute> { entry ->
+        page<LiveSessionRoute> { entry ->
             val id = entry.toRoute<LiveSessionRoute>().sessionId
             AskNotificationPermission()
             LaunchedEffect(id) {
@@ -669,7 +700,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<SessionSummaryRoute> { entry ->
+        page<SessionSummaryRoute> { entry ->
             val id = entry.toRoute<SessionSummaryRoute>().sessionId
             LaunchedEffect(id) { viewModel.openSummary(id) }
             val summary = state.summary
@@ -694,7 +725,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<ExerciseHistoryRoute> { entry ->
+        page<ExerciseHistoryRoute> { entry ->
             val id = entry.toRoute<ExerciseHistoryRoute>().exerciseId
             LaunchedEffect(id) { viewModel.openExerciseHistory(id) }
             val history = state.exerciseHistory
@@ -711,12 +742,12 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
             }
         }
 
-        composable<ActivityListRoute> {
+        page<ActivityListRoute> {
             val openImport = rememberLauncherForActivityResult(
                 ActivityResultContracts.OpenDocument(),
             ) { uri -> if (uri != null) viewModel.importActivities(uri) }
             ActivityListScreen(
-                model = state.activities ?: return@composable Loading(),
+                model = state.activities ?: return@page Loading(),
                 onBack = { nav.popBackStack() },
                 onOpen = { id ->
                     viewModel.openActivityDetail(id)
@@ -725,7 +756,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 onImport = { openImport.launch(arrayOf("*/*")) },
             )
         }
-        composable<ActivityDetailRoute> { entry ->
+        page<ActivityDetailRoute> { entry ->
             val id = entry.toRoute<ActivityDetailRoute>().id
             LaunchedEffect(id) { viewModel.openActivityDetail(id) }
             val detail = state.activityDetail
@@ -760,7 +791,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<CardioLogRoute> {
+        page<CardioLogRoute> {
             CardioLogScreen(
                 date = state.cardioDate ?: java.time.LocalDate.now().let {
                     kotlinx.datetime.LocalDate(it.year, it.monthValue, it.dayOfMonth)
@@ -773,7 +804,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 showEnergy = !state.preferences.weightNeutral,
             )
         }
-        composable<GpsRecordRoute> {
+        page<GpsRecordRoute> {
             val context = LocalContext.current
             var pendingGpsType by remember {
                 mutableStateOf(app.openhealth.core.activity.ActivityType.RUN)
@@ -806,9 +837,9 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 },
             )
         }
-        composable<YogaLibraryRoute> {
+        page<YogaLibraryRoute> {
             YogaLibraryScreen(
-                model = state.yogaLibrary ?: return@composable Loading(),
+                model = state.yogaLibrary ?: return@page Loading(),
                 onBack = { nav.popBackStack() },
                 onStart = { flowId ->
                     viewModel.startYoga(flowId)
@@ -817,7 +848,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 onFavourite = viewModel::toggleYogaFavourite,
             )
         }
-        composable<YogaPlayerRoute> { entry ->
+        page<YogaPlayerRoute> { entry ->
             val flowId = entry.toRoute<YogaPlayerRoute>().flowId
             AskNotificationPermission()
             val player = state.yogaPlayer
@@ -856,16 +887,16 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<MapPacksRoute> {
+        page<MapPacksRoute> {
             LaunchedEffect(Unit) { viewModel.openMapPacks() }
             MapPacksScreen(
-                model = state.mapPacks ?: return@composable Loading(),
+                model = state.mapPacks ?: return@page Loading(),
                 onBack = { nav.popBackStack() },
                 onDownload = viewModel::downloadMapPack,
                 onDelete = viewModel::deleteMapPack,
             )
         }
-        composable<SettingsRoute> {
+        page<SettingsRoute> {
             val settings = state.settings
             if (settings != null) {
                 SettingsScreen(
@@ -874,20 +905,29 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                     onSaveProfile = viewModel::saveProfile,
                     onToggleModule = viewModel::toggleModule,
                     onPreset = viewModel::setPreset,
+                    onNotifications = viewModel::setNotifications,
                     onWeightNeutral = viewModel::setWeightNeutral,
                     onTheme = viewModel::setTheme,
                     onAccent = viewModel::setAccent,
                     onHighContrast = viewModel::setHighContrast,
                     onReduceTransparency = viewModel::setReduceTransparency,
                     onReducedMotion = viewModel::setReducedMotion,
-                    onAppLock = viewModel::setAppLock,
+                    onAppLock = { enabled ->
+                        if (enabled) {
+                            viewModel.setAppLock(true)
+                        } else {
+                            viewModel.disableAppLock(context.findActivity())
+                        }
+                    },
                     onExport = viewModel::export,
                     onRestore = viewModel::restore,
+                    onVerifyBackup = viewModel::verifyBackup,
                     onOpenDevices = { nav.navigate(DevicesRoute) },
                     onOpenSync = { nav.navigate(SyncRoute) },
                     onOpenCoach = { nav.navigate(CoachRoute) },
                     onOpenMcp = { nav.navigate(McpRoute) },
                     onCompactRaw = viewModel::compactRawPayloads,
+                    onEraseAllData = viewModel::eraseAllData,
                     onOpenTimeline = { nav.navigate(TimelineRoute) },
                     onOpenTrash = { nav.navigate(TrashRoute) },
                     onOpenReview = { nav.navigate(ReviewRoute) },
@@ -902,10 +942,10 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<SyncRoute> {
+        page<SyncRoute> {
             LaunchedEffect(Unit) { viewModel.openSync() }
             SyncScreen(
-                state = state.sync ?: return@composable Loading(),
+                state = state.sync ?: return@page Loading(),
                 onBack = { nav.popBackStack() },
                 onPair = viewModel::pairSync,
                 onSyncNow = viewModel::syncNow,
@@ -913,7 +953,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 onKeep = viewModel::keepSyncConflict,
             )
         }
-        composable<CoachRoute> {
+        page<CoachRoute> {
             LaunchedEffect(Unit) {
                 if (HealthModule.COACH in state.preferences.modules) {
                     viewModel.openCoach()
@@ -922,7 +962,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 }
             }
             app.openhealth.ui.screens.coach.CoachScreen(
-                model = state.coach ?: return@composable Loading(),
+                model = state.coach ?: return@page Loading(),
                 onBack = { nav.popBackStack() },
                 onToggle = viewModel::setCoachEnabled,
                 onCategory = viewModel::setCoachCategory,
@@ -936,17 +976,17 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 onUndo = viewModel::undoCoachProposal,
             )
         }
-        composable<McpRoute> {
+        page<McpRoute> {
             LaunchedEffect(Unit) { viewModel.openMcp() }
             app.openhealth.ui.screens.mcp.McpScreen(
-                model = state.mcp ?: return@composable Loading(),
+                model = state.mcp ?: return@page Loading(),
                 onBack = { nav.popBackStack() },
                 onToggle = viewModel::setMcpEnabled,
                 onCreate = viewModel::createMcpToken,
                 onRevoke = viewModel::revokeMcpToken,
             )
         }
-        composable<SleepRoute> {
+        page<SleepRoute> {
             LaunchedEffect(Unit) {
                 if (HealthModule.SLEEP in state.preferences.modules) {
                     viewModel.openSleep()
@@ -955,18 +995,24 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 }
             }
             SleepScreen(
-                model = state.sleep ?: return@composable Loading(),
+                model = state.sleep ?: return@page Loading(),
                 onBack = { nav.popBackStack() },
                 onRateQuality = viewModel::logSleepQuality,
             )
         }
-        composable<ClinicalRoute> {
-            LaunchedEffect(Unit) { viewModel.openClinical() }
+        page<ClinicalRoute> {
+            LaunchedEffect(Unit) {
+                if (HealthModule.VITALS in state.preferences.modules) {
+                    viewModel.openClinical()
+                } else {
+                    nav.popBackStack()
+                }
+            }
             val importLabs = rememberLauncherForActivityResult(
                 ActivityResultContracts.OpenDocument(),
             ) { uri -> if (uri != null) viewModel.importLabsCsv(uri) }
             ClinicalScreen(
-                model = state.clinical ?: return@composable Loading(),
+                model = state.clinical ?: return@page Loading(),
                 onImportLabs = { importLabs.launch(arrayOf("text/*", "*/*")) },
                 onBack = { nav.popBackStack() },
                 onAdd = { section ->
@@ -982,7 +1028,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 },
             )
         }
-        composable<ClinicalEditorRoute> { entry ->
+        page<ClinicalEditorRoute> { entry ->
             val route = entry.toRoute<ClinicalEditorRoute>()
             val section = runCatching { ClinicalSectionKind.valueOf(route.section) }
                 .getOrNull()
@@ -1005,7 +1051,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                     }
                 }
                 ClinicalEditorScreen(
-                    model = state.clinicalEditor ?: return@composable Loading(),
+                    model = state.clinicalEditor ?: return@page Loading(),
                     onBack = {
                         viewModel.closeClinicalEditor()
                         nav.popBackStack()
@@ -1020,7 +1066,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<ReportsRoute> {
+        page<ReportsRoute> {
             LaunchedEffect(Unit) { viewModel.openReports() }
             val pdfSaver = rememberLauncherForActivityResult(
                 ActivityResultContracts.CreateDocument("application/pdf"),
@@ -1035,7 +1081,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 ActivityResultContracts.CreateDocument("application/json"),
             ) { uri -> if (uri != null) viewModel.exportReport(uri, ReportFormat.MHEALTH) }
             ReportsScreen(
-                model = state.reports ?: return@composable Loading(),
+                model = state.reports ?: return@page Loading(),
                 onBack = { nav.popBackStack() },
                 onSelectRange = viewModel::selectReportRange,
                 onExport = { format ->
@@ -1048,14 +1094,14 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 },
             )
         }
-        composable<WeeklyReviewRoute> {
+        page<WeeklyReviewRoute> {
             LaunchedEffect(Unit) { viewModel.openWeeklyReview() }
             WeeklyReviewScreen(
-                model = state.weeklyReview ?: return@composable Loading(),
+                model = state.weeklyReview ?: return@page Loading(),
                 onBack = { nav.popBackStack() },
             )
         }
-        composable<DevicesRoute> {
+        page<DevicesRoute> {
             LaunchedEffect(Unit) { viewModel.openDevices() }
             val activityPermission = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission(),
@@ -1146,7 +1192,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<TimelineRoute> {
+        page<TimelineRoute> {
             val timeline = state.timeline
             if (timeline != null) {
                 TimelineScreen(
@@ -1160,7 +1206,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<ReviewRoute> {
+        page<ReviewRoute> {
             LaunchedEffect(Unit) { viewModel.openReview() }
             val review = state.review
             if (review == null) {
@@ -1185,9 +1231,9 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 )
             }
         }
-        composable<ProgrammesRoute> {
+        page<ProgrammesRoute> {
             ProgrammesScreen(
-                model = state.programmes ?: return@composable Loading(),
+                model = state.programmes ?: return@page Loading(),
                 onBack = {
                     viewModel.closeProgrammes()
                     nav.popBackStack()
@@ -1199,7 +1245,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
                 onArchive = viewModel::archiveProgramme,
             )
         }
-        composable<TrashRoute> {
+        page<TrashRoute> {
             TrashScreen(
                 items = state.trash,
                 onBack = { nav.popBackStack() },
@@ -1232,21 +1278,7 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
             },
         ),
         onDismiss = viewModel::closeQuickAdd,
-        onSelect = { action ->
-            if (action == QuickAction.SET) {
-                viewModel.closeQuickAdd()
-                viewModel.startFreestyle()
-                nav.navigate(LiveSessionRoute())
-            } else if (action == QuickAction.VITALS) {
-                viewModel.closeQuickAdd()
-                nav.navigate(TAB_ROUTES[1]) {
-                    popUpTo(nav.graph.findStartDestination().id) { inclusive = true }
-                    launchSingleTop = true
-                }
-            } else {
-                viewModel.openQuickAdd(action)
-            }
-        },
+        onSelect = quickAction,
         onBack = viewModel::quickAddBack,
         onNoteChange = viewModel::onQuickAddNote,
         onWaterChange = viewModel::onQuickAddWater,
@@ -1256,6 +1288,19 @@ private fun AppShell(state: AppState, viewModel: AppViewModel) {
         onSave = viewModel::saveQuickAdd,
         onRepeat = viewModel::repeat,
     )
+    if (state.quickVital) {
+        AddReadingSheet(
+            visible = true,
+            initialType = null,
+            imperial = state.profile?.units == "imperial",
+            homeSlot = null,
+            onDismiss = viewModel::closeQuickVital,
+            onSave = { draft ->
+                viewModel.closeQuickVital()
+                viewModel.saveVitalReading(draft)
+            },
+        )
+    }
     val showKcal = state.preferences.displayPolicy.shows(
         app.openhealth.core.preferences.SensitiveMetric.CALORIES,
     )
@@ -1458,6 +1503,62 @@ private fun Context.findActivity(): Activity? {
         context = context.baseContext
     }
     return null
+}
+
+/**
+ * Page transitions (`DESIGN.md` §6.9, §11.5). Going deeper, the new page slides in from
+ * the inline end (380 ms) while the page beneath drifts back 28 % and dims; going back
+ * reverses it (340 ms) and the page you leave slides off the end. Switching between
+ * the five peer tabs is a plain cross-fade, never a slide, because they are not a
+ * hierarchy. Only transform and opacity animate; reduced motion makes every duration
+ * zero.
+ */
+private class PageTransitions(private val motion: OhMotion, private val rtl: Boolean) {
+    private val sign = if (rtl) -1 else 1
+
+    private fun <T> spec(ms: Int) = tween<T>(motion.duration(ms), easing = motion.pageEase)
+
+    private fun isTab(entry: NavBackStackEntry): Boolean = TAB_ROUTES.any {
+        entry.destination.hasRoute(it::class)
+    }
+
+    private fun peers(from: NavBackStackEntry, to: NavBackStackEntry) = isTab(from) && isTab(to)
+
+    fun enter(from: NavBackStackEntry, to: NavBackStackEntry): EnterTransition =
+        if (peers(from, to)) {
+            fadeIn(spec(motion.med))
+        } else {
+            slideInHorizontally(spec(motion.pagePush)) { it * sign }
+        }
+
+    fun exit(from: NavBackStackEntry, to: NavBackStackEntry): ExitTransition =
+        if (peers(from, to)) {
+            fadeOut(spec(motion.med))
+        } else {
+            slideOutHorizontally(spec(motion.pagePush)) { -it * UNDER_SHIFT_PERCENT / PERCENT * sign } +
+                fadeOut(spec(motion.pagePush), targetAlpha = UNDER_DIM)
+        }
+
+    fun popEnter(from: NavBackStackEntry, to: NavBackStackEntry): EnterTransition =
+        if (peers(from, to)) {
+            fadeIn(spec(motion.med))
+        } else {
+            slideInHorizontally(spec(motion.pagePop)) { -it * UNDER_SHIFT_PERCENT / PERCENT * sign } +
+                fadeIn(spec(motion.pagePop), initialAlpha = UNDER_DIM)
+        }
+
+    fun popExit(from: NavBackStackEntry, to: NavBackStackEntry): ExitTransition =
+        if (peers(from, to)) {
+            fadeOut(spec(motion.med))
+        } else {
+            slideOutHorizontally(spec(motion.pagePop)) { it * sign }
+        }
+
+    private companion object {
+        const val UNDER_SHIFT_PERCENT = 28
+        const val PERCENT = 100
+        const val UNDER_DIM = 0.7f
+    }
 }
 
 private val TAB_ROUTES = listOf(

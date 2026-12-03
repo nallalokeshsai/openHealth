@@ -296,13 +296,6 @@ private fun IntroCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
             glyph = OhModuleIcons.coach,
         )
         Spacer(Modifier.height(OhTheme.space.s3))
-        Text(
-            stringResource(R.string.coach_intro_body),
-            style = OhTheme.type.body,
-            color = OhTheme.colors.label2,
-            textAlign = TextAlign.Start,
-        )
-        Spacer(Modifier.height(OhTheme.space.s4))
         OhRow(
             title = stringResource(R.string.coach_title),
             mergeSemantics = false,
@@ -314,15 +307,6 @@ private fun IntroCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
                 )
             },
         )
-        if (!enabled) {
-            Spacer(Modifier.height(OhTheme.space.s2))
-            Text(
-                stringResource(R.string.coach_off_body),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-                textAlign = TextAlign.Start,
-            )
-        }
     }
 }
 
@@ -394,13 +378,6 @@ private fun ProviderCard(
             visualTransformation = PasswordVisualTransformation(),
             contentDescription = stringResource(R.string.coach_key_label),
         )
-        Spacer(Modifier.height(OhTheme.space.s2))
-        Text(
-            stringResource(R.string.coach_key_note),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.labelDim,
-            textAlign = TextAlign.Start,
-        )
         Spacer(Modifier.height(OhTheme.space.s4))
         Row(horizontalArrangement = Arrangement.spacedBy(OhTheme.space.s3)) {
             OhButton(
@@ -432,13 +409,6 @@ private fun ConsentCard(
         OhCardHeader(
             eyebrow = stringResource(R.string.coach_consent_eyebrow),
             title = stringResource(R.string.coach_consent_title),
-        )
-        Spacer(Modifier.height(OhTheme.space.s2))
-        Text(
-            stringResource(R.string.coach_consent_body),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-            textAlign = TextAlign.Start,
         )
         Spacer(Modifier.height(OhTheme.space.s3))
         OhInsetGroup {

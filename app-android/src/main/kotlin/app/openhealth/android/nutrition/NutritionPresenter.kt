@@ -146,7 +146,6 @@ class NutritionPresenter(
             fast = fastCard(),
             targetsSet = targetPair != null,
             weightNeutral = policy.hidesSomething,
-            demo = preferences.demo,
             canCopyDay = safeDate != today,
         )
     }
@@ -931,7 +930,7 @@ class NutritionPresenter(
 
     private fun ensureFood(food: FoodChoiceModel): String? {
         // A food this phone already holds is logged as itself. That includes a bundled
-        // food copied in by an earlier log and the demo corpus's own rows: re-prefixing
+        // food copied in by an earlier log: re-prefixing
         // those with `usda:` would both duplicate the row and claim a USDA source ref the
         // food never had.
         if (food.id.isNotBlank() && !food.id.startsWith("off:")) {
@@ -1203,24 +1202,26 @@ class NutritionPresenter(
         )
     }
 
-    fun logWater(ml: Double, at: Instant = clock.now()) {
-        if (ml <= 0.0) return
+    fun logWater(ml: Double, at: Instant = clock.now()): String? {
+        if (ml <= 0.0) return null
+        val waterId = ids.newId()
         store.observations.record(
             Observation.of(
-                id = ObservationId(ids.newId()),
+                id = ObservationId(waterId),
                 type = ObservationType.WATER,
                 value = Measure(ml, UcumUnit.MILLILITRE),
                 start = at,
                 provenance = Provenance(
                     sourceId = manualSource,
                     time = TimeProvenance.of(at, clock.now(), zone),
-                    idempotencyKey = "water:${ids.newId()}",
+                    idempotencyKey = "water:$waterId",
                     device = "manual",
                     appVersion = appVersion,
                 ),
             ).copy(context = ObservationContext.OTHER),
         )
         store.settings.put(SettingKeys.LAST_WATER_ML, ml.toInt().toString())
+        return waterId
     }
 
     fun containers(): List<WaterContainerModel> = store.nutrition.waterContainers().map {

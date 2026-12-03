@@ -168,7 +168,6 @@ class ScreenScreenshotTest {
         weightKg = null,
         readinessScore = null,
         modules = HealthModule.entries.toSet(),
-        demo = false,
     )
 
     private val settings = SettingsState(
@@ -180,14 +179,19 @@ class ScreenScreenshotTest {
         profileSubtitle = "Just track · metric",
         profileBirthDate = "1990-04-12",
         profileGoal = ProfileGoal.JUST_TRACK,
+        profileSex = app.openhealth.core.formula.SexAtBirth.FEMALE,
+        profileActivity = app.openhealth.core.formula.ActivityLevel.MODERATELY_ACTIVE,
         profileHeight = "170",
         profileWeight = "80",
         profileUnits = UnitSystem.METRIC,
         profileMayLoseWeight = true,
         hasRestoreSnapshot = false,
+        backupDetail = "",
         recoveryNote = null,
         reviewCount = 0,
         modules = HealthModule.entries.toSet(),
+        notifications = app.openhealth.core.preferences.NotificationPrefs(),
+        notificationsDetail = "Medicine reminders · Daily check-in · Weekly review",
         preset = ModulePreset.EVERYTHING,
         weightNeutral = false,
         displayPolicy = app.openhealth.core.preferences.DisplayPolicy.of(false),
@@ -198,7 +202,6 @@ class ScreenScreenshotTest {
         reducedMotion = false,
         appLock = false,
         appLockAvailable = true,
-        demo = false,
         versionName = "1.0.0",
         counts = SettingsCounts(notes = 2, observations = 14, measurements = 1, trash = 0),
         busy = false,
@@ -460,7 +463,40 @@ class ScreenScreenshotTest {
                 onBack = {},
                 onNext = {},
                 onSkip = {},
-                onTryDemo = {},
+            )
+        }
+    }
+
+    @Test
+    fun onboardingSleep() {
+        shot("screen-onboarding-sleep") {
+            OnboardingScreen(
+                step = OnboardingStep.Sleep,
+                answers = OnboardingAnswers(sleepStartHour = 23, sleepEndHour = 7),
+                issue = null,
+                ageBlocked = false,
+                weightLossAllowed = true,
+                onChange = {},
+                onBack = {},
+                onNext = {},
+                onSkip = {},
+            )
+        }
+    }
+
+    @Test
+    fun onboardingBirthDate() {
+        shot("screen-onboarding-birth-date") {
+            OnboardingScreen(
+                step = OnboardingStep.BirthDate,
+                answers = OnboardingAnswers(birthDate = "1990-11-12"),
+                issue = null,
+                ageBlocked = false,
+                weightLossAllowed = true,
+                onChange = {},
+                onBack = {},
+                onNext = {},
+                onSkip = {},
             )
         }
     }
@@ -483,7 +519,6 @@ class ScreenScreenshotTest {
                 onBack = {},
                 onNext = {},
                 onSkip = {},
-                onTryDemo = {},
             )
         }
     }

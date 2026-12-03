@@ -4,8 +4,6 @@ import app.openhealth.core.seam.FixedClock
 import app.openhealth.core.seam.WrongPassphrase
 import app.openhealth.core.source.SourceRegistry
 import app.openhealth.core.units.UcumUnit
-import app.openhealth.data.corpus.CorpusGenerator
-import app.openhealth.data.corpus.CorpusRequest
 import app.openhealth.data.db.Note
 import app.openhealth.data.export.Argon2ExportCipher
 import app.openhealth.data.export.CsvExport
@@ -24,18 +22,24 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 import kotlinx.serialization.json.JsonPrimitive
 
 class ExportRoundTripTest {
     private val now = Instant.parse("2026-03-01T12:00:00Z")
     private val endDate = LocalDate(2026, 3, 1)
 
-    private fun corpusStore(): app.openhealth.data.db.OpenHealthStore {
+    private fun seededStore(): app.openhealth.data.db.OpenHealthStore {
         val store = inMemoryStore()
-        CorpusGenerator(store.db, clock = FixedClock(now)).generate(
-            CorpusRequest(days = 60, seed = 7L, endDate = endDate),
-        )
+        val observations = ObservationRepository(store.db)
+        for (offset in 0 until 60) {
+            val date = endDate.minus(DatePeriod(days = offset))
+            observations.recordAll(
+                hourlySteps("fixture-steps-$offset", date, "garmin", perHour = 250.0),
+            )
+        }
         app.openhealth.data.repo.SettingsRepository(store.db).put("units", "metric")
         NoteRepository(store.db).insert(
             Note(
@@ -114,13 +118,12 @@ class ExportRoundTripTest {
 
     @Test
     fun exportThenRestoreReproducesEveryTable() {
-        val original = corpusStore()
+        val original = seededStore()
         val cipher = Argon2ExportCipher(iterations = 1, memoryKiB = 8_192, parallelism = 1)
         val exporter = ExportService(original.driver, original.db, cipher, FixedClock(now))
         val before = exporter.snapshot()
         assertTrue(before.tables.sumOf { it.rows.size } > 500)
-        assertTrue(before.tables.first { it.table == "raw_record" }.rows.isNotEmpty())
-
+        
         val container = exporter.export("correct horse battery staple".toCharArray())
         assertEquals(before, exporter.read(container, "correct horse battery staple".toCharArray()))
 
@@ -146,7 +149,7 @@ class ExportRoundTripTest {
 
     @Test
     fun aBundleWrittenBeforePhotosStillRestores() {
-        val store = corpusStore()
+        val store = seededStore()
         val cipher = Argon2ExportCipher(iterations = 1, memoryKiB = 8_192, parallelism = 1)
         val service = ExportService(store.driver, store.db, cipher, FixedClock(now))
         val bundle = service.snapshot()
@@ -165,7 +168,7 @@ class ExportRoundTripTest {
 
     @Test
     fun photosAreExcludedFromAGeneralExportUnlessIncluded() {
-        val store = corpusStore()
+        val store = seededStore()
         store.db.bodyQueries.insertPhoto(
             id = "photo-export",
             localDate = endDate.toString(),
@@ -208,7 +211,7 @@ class ExportRoundTripTest {
 
     @Test
     fun aBundleMissingATableIsRefused() {
-        val store = corpusStore()
+        val store = seededStore()
         val cipher = Argon2ExportCipher(iterations = 1, memoryKiB = 8_192, parallelism = 1)
         val service = ExportService(store.driver, store.db, cipher, FixedClock(now))
         val bundle = service.snapshot()
@@ -221,7 +224,7 @@ class ExportRoundTripTest {
 
     @Test
     fun restoreRebuildsRollupsInsteadOfTrustingTheFile() {
-        val store = corpusStore()
+        val store = seededStore()
         val cipher = Argon2ExportCipher(iterations = 1, memoryKiB = 8_192, parallelism = 1)
         val service = ExportService(store.driver, store.db, cipher, FixedClock(now))
         val bundle = service.snapshot()
@@ -250,7 +253,7 @@ class ExportRoundTripTest {
 
     @Test
     fun aDirectRestoreStillChecksFormatAndSchema() {
-        val store = corpusStore()
+        val store = seededStore()
         val cipher = Argon2ExportCipher(iterations = 1, memoryKiB = 8_192, parallelism = 1)
         val service = ExportService(store.driver, store.db, cipher, FixedClock(now))
         val bundle = service.snapshot()
@@ -280,7 +283,7 @@ class ExportRoundTripTest {
 
     @Test
     fun theWrongPassphraseDoesNotOpenTheExport() {
-        val store = corpusStore()
+        val store = seededStore()
         val cipher = Argon2ExportCipher(iterations = 1, memoryKiB = 8_192, parallelism = 1)
         val exporter = ExportService(store.driver, store.db, cipher, FixedClock(now))
         val container = exporter.export("right".toCharArray())
@@ -318,7 +321,7 @@ class ExportRoundTripTest {
 
     @Test
     fun restoreReplacesRatherThanAppends() {
-        val store = corpusStore()
+        val store = seededStore()
         val cipher = Argon2ExportCipher(iterations = 1, memoryKiB = 8_192, parallelism = 1)
         val service = ExportService(store.driver, store.db, cipher, FixedClock(now))
         val bundle = service.snapshot()

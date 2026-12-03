@@ -103,7 +103,6 @@ data class NutritionModel(
     val fast: FastCardModel?,
     val targetsSet: Boolean,
     val weightNeutral: Boolean,
-    val demo: Boolean,
     val canCopyDay: Boolean,
 )
 

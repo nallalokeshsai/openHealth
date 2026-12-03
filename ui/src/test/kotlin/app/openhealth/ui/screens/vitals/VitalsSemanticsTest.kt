@@ -219,7 +219,6 @@ class VitalsSemanticsTest {
             bodyModuleOn = true,
             vitalsModuleOn = true,
             weightNeutral = false,
-            demo = false,
         )
     }
 }

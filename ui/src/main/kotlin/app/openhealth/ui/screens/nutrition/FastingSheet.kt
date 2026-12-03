@@ -92,12 +92,6 @@ fun FastingSheet(
                 enabled = model.enabled,
             )
         }
-        Spacer(Modifier.height(OhTheme.space.s3))
-        Text(
-            text = stringResource(R.string.nutrition_fasting_optional),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
         if (!model.enabled) {
             Spacer(Modifier.height(OhTheme.space.s2))
             OhButton(

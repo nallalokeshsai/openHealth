@@ -125,9 +125,6 @@ fun TodayScreen(
 
     OhScreen(modifier = modifier) {
         TodayHeader(model = model)
-        if (model.demo) {
-            DemoLabel()
-        }
         if (HealthModule.TRAINING in model.modules) {
             BodyCard(
                 model = model.bodyMap,
@@ -233,7 +230,6 @@ fun TodayScreen(
         OhInsetGroup {
             OhRow(
                 title = stringResource(R.string.timeline_title),
-                subtitle = stringResource(R.string.today_timeline_body),
                 leadingIcon = OhIcons.timer,
                 showChevron = true,
                 onClick = onOpenTimeline,
@@ -308,31 +304,18 @@ private fun TodayHeader(model: TodayModel) {
                 color = colors.label,
                 modifier = Modifier.semantics { heading() },
             )
-            Spacer(Modifier.height(OhTheme.space.s1))
-            Text(
-                text = when (model.status) {
-                    TodayStatus.NOTHING_LOGGED -> stringResource(R.string.today_status_empty)
-                    TodayStatus.LOGGED_TODAY -> stringResource(R.string.today_status_logged)
-                    TodayStatus.WEIGHT_NEUTRAL -> stringResource(
-                        R.string.today_status_weight_neutral,
-                    )
-                },
-                style = type.subhead,
-                color = colors.label2,
-            )
+            val statusText = when (model.status) {
+                TodayStatus.NOTHING_LOGGED -> stringResource(R.string.today_status_empty)
+                TodayStatus.LOGGED_TODAY -> null
+                TodayStatus.WEIGHT_NEUTRAL -> stringResource(R.string.today_status_weight_neutral)
+            }
+            if (statusText != null) {
+                Spacer(Modifier.height(OhTheme.space.s1))
+                Text(text = statusText, style = type.subhead, color = colors.label2)
+            }
         }
     }
     Spacer(Modifier.height(OhTheme.space.s6))
-}
-
-@Composable
-private fun DemoLabel() {
-    Text(
-        text = stringResource(R.string.today_sample_data),
-        style = OhTheme.type.footnote,
-        color = OhTheme.colors.label2,
-        modifier = Modifier.padding(bottom = OhTheme.space.s3),
-    )
 }
 
 @Composable
@@ -372,7 +355,7 @@ private fun ReadinessCard(readiness: ReadinessCardModel, onOpen: () -> Unit) {
             )
         } else {
             CardLink(
-                text = stringResource(R.string.today_readiness_explanation),
+                text = stringResource(R.string.today_readiness_sheet_inputs),
                 onClick = onOpen,
             )
         }
@@ -635,55 +618,11 @@ private fun EnergyCard(
                 onClick = onOpenGoal,
             )
 
-            GoalEtaState.NeedsData -> Text(
-                text = stringResource(R.string.today_energy_goal_unknown),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-
-            GoalEtaState.Steady -> Text(
-                text = stringResource(R.string.today_energy_goal_steady),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-
-            GoalEtaState.Away -> Text(
-                text = stringResource(R.string.today_energy_goal_away),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-
-            GoalEtaState.NoGoalWeight -> Text(
-                text = stringResource(R.string.today_energy_goal_no_weight),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
+            else -> Unit
         }
         if (energy.whatIf != null) {
             CardLink(text = stringResource(R.string.today_energy_what_if), onClick = onOpenGoal)
         }
-        if (energy.floorApplied) {
-            Spacer(Modifier.height(OhTheme.space.s2))
-            Text(
-                text = stringResource(R.string.today_energy_floor_note),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-        }
-        energy.notes.forEach { note ->
-            Spacer(Modifier.height(OhTheme.space.s1))
-            Text(
-                text = note,
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-        }
-        Spacer(Modifier.height(OhTheme.space.s2))
-        Text(
-            text = stringResource(R.string.today_energy_estimate),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
         Spacer(Modifier.height(OhTheme.space.s2))
         Column {
             CardLink(text = stringResource(R.string.chart_show_table), onClick = onShowTable)

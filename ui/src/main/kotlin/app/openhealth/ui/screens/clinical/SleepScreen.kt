@@ -17,8 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import app.openhealth.ui.R
 import app.openhealth.ui.components.OhCard
 import app.openhealth.ui.components.OhInsetGroup
@@ -64,14 +62,6 @@ fun SleepScreen(
                 RatingStrip(label = model.addQualityLabel, onRate = onRateQuality)
                 return@Column
             }
-            Text(
-                text = model.accessible,
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-                modifier = Modifier
-                    .padding(bottom = OhTheme.space.s4)
-                    .semantics { contentDescription = model.accessible },
-            )
             StatPair(
                 firstLabel = model.averageLabel,
                 firstValue = model.averageValue,
@@ -102,12 +92,6 @@ fun SleepScreen(
                         value = model.consistencyWakeValue,
                     )
                 }
-                Text(
-                    text = model.consistencyNote,
-                    style = OhTheme.type.caption,
-                    color = OhTheme.colors.label2,
-                    modifier = Modifier.padding(OhTheme.space.s4),
-                )
             }
             Spacer(Modifier.height(OhTheme.space.s5))
             OhCard {
@@ -139,12 +123,6 @@ fun SleepScreen(
                         )
                     }
                 }
-                Text(
-                    text = model.qualityLabel,
-                    style = OhTheme.type.caption,
-                    color = OhTheme.colors.label2,
-                    modifier = Modifier.padding(OhTheme.space.s4),
-                )
             }
             if (model.stages.isNotEmpty()) {
                 Spacer(Modifier.height(OhTheme.space.s5))
@@ -165,21 +143,10 @@ fun SleepScreen(
                             )
                         }
                     }
-                    Text(
-                        text = model.stagesNote,
-                        style = OhTheme.type.caption,
-                        color = OhTheme.colors.label2,
-                        modifier = Modifier.padding(OhTheme.space.s4),
-                    )
                 }
             }
             Spacer(Modifier.height(OhTheme.space.s5))
-            Text(
-                text = model.reminder,
-                style = OhTheme.type.caption,
-                color = OhTheme.colors.label2,
-                modifier = Modifier.padding(bottom = OhTheme.space.s4),
-            )
+            Spacer(Modifier.height(OhTheme.space.s4))
             RatingStrip(label = model.addQualityLabel, onRate = onRateQuality)
         }
     }

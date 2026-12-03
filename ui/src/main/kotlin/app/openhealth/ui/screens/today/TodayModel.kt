@@ -151,7 +151,6 @@ data class TodayModel(
         app.openhealth.core.preferences.UnitSystem.METRIC,
     val readinessScore: Int?,
     val modules: Set<HealthModule>,
-    val demo: Boolean,
     /** The recovery map, or null when training is off or no store is open. */
     val bodyMap: BodyMapModel? = null,
     val readiness: ReadinessCardModel? = null,

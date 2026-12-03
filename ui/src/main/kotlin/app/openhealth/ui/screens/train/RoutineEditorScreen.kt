@@ -144,7 +144,7 @@ fun RoutineEditorScreen(
         if (exercises.isEmpty()) {
             OhCard {
                 Text(
-                    text = stringResource(R.string.train_routine_no_exercises_body),
+                    text = stringResource(R.string.train_routine_no_exercises_title),
                     style = OhTheme.type.footnote,
                     color = OhTheme.colors.label2,
                 )
@@ -400,11 +400,6 @@ private fun CustomExerciseSheet(
             onClick = onDelete,
             variant = OhButtonVariant.Danger,
             modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            text = stringResource(R.string.train_editor_delete_exercise_note),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
         )
     }
 }

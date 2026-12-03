@@ -3,7 +3,7 @@ package app.openhealth.core.seam
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** The clock every write reads, so tests and the corpus can control time. */
+/** The clock every write reads, so tests can control time. */
 fun interface ClockSeam {
     fun now(): Instant
 }

@@ -15,8 +15,6 @@ import app.openhealth.core.seam.SystemClock
 import app.openhealth.core.source.Source
 import app.openhealth.core.source.SourcePermission
 import app.openhealth.data.LocalStore
-import app.openhealth.data.corpus.CorpusGenerator
-import app.openhealth.data.corpus.CorpusRequest
 import app.openhealth.data.export.Argon2ExportCipher
 import app.openhealth.data.export.ExportService
 import app.openhealth.data.repo.SettingKeys
@@ -500,33 +498,16 @@ class AppContainer(
     fun manualMethod(): MeasurementMethod = MeasurementMethod.MANUAL_ENTRY
 
     /**
-     * Demo mode (`pr.md` §6.1): 90 days of realistic sample data through the same
-     * repositories the app uses. It never rewrites the person's profile.
+     * Erases the whole record: closes the encrypted database, deletes its files and the
+     * local snapshots, then lets the caller restart the process. Settings live in the
+     * same database, so they reset too; the copy says so before the action runs.
      */
-    fun addSampleData(
-        days: Int = DEMO_DAYS,
-        profileId: String,
-        writeProfile: Boolean = false,
-    ): Int {
-        // A demo corpus is sample data, not the person's record: keep it out of the
-        // change log so it can never reach the server or another device.
-        store.sync.pauseCapture()
-        val stats = try {
-            CorpusGenerator(store.db, ids, clock).generate(
-                CorpusRequest(
-                    days = days,
-                    seed = 42L,
-                    endDate = today,
-                    zone = zone,
-                    profileId = profileId,
-                    writeProfile = writeProfile,
-                ),
-            )
-        } finally {
-            store.sync.resumeCapture()
-        }
-        store.engine.rebuildAll()
-        return stats.observations
+    fun eraseEverything() {
+        runCatching { store.sync.pauseCapture() }
+        runCatching { store.close() }
+        appContext.deleteDatabase(AndroidDatabaseFactory.DEFAULT_DATABASE)
+        java.io.File(appContext.filesDir, "pre-restore.ohe").delete()
+        java.io.File(appContext.filesDir, "database-backups").deleteRecursively()
     }
 
     /** True when the last restore left an automatic local snapshot behind. */
@@ -565,7 +546,6 @@ class AppContainer(
     }
 
     companion object {
-        const val DEMO_DAYS = 90
         const val DEFAULT_VAULT = "openhealth.vault"
         val MANUAL_SOURCE = app.openhealth.core.ids.SourceId("manual")
         val IMPORT_SOURCE = app.openhealth.core.ids.SourceId("file-import")

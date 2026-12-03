@@ -113,5 +113,46 @@ data class OnboardingAnswers(
     val medications: String = "",
     val cycleTracking: Boolean = false,
     val goalWeight: String = "",
-    val goalDate: String = "",
 )
+
+/**
+ * The sleep step's rules, kept out of the screen so they are testable. Bedtime is an
+ * evening or night hour, wake time a morning hour, and the wake choices offered always
+ * give a night of [MIN_SLEEP_HOURS] to [MAX_SLEEP_HOURS] hours; changing the bedtime
+ * moves a wake time that no longer fits to the nearest one that does.
+ */
+object SleepWindow {
+    const val MIN_SLEEP_HOURS = 3
+    const val MAX_SLEEP_HOURS = 14
+
+    /** 6 PM through 4 AM, in the order a night runs. */
+    val bedtimeHours: List<Int> =
+        (EARLIEST_BEDTIME..LAST_HOUR).toList() + (FIRST_HOUR..LATEST_BEDTIME).toList()
+
+    private val wakeHours: IntRange = EARLIEST_WAKE..LATEST_WAKE
+
+    /** Whole hours slept between [bedtime] and [wake], across midnight when needed. */
+    fun duration(bedtime: Int, wake: Int): Int {
+        val hours = (wake - bedtime + HOURS_PER_DAY) % HOURS_PER_DAY
+        return if (hours == 0) HOURS_PER_DAY else hours
+    }
+
+    /** The morning hours that make a sensible night after [bedtime]. */
+    fun wakeOptions(bedtime: Int): List<Int> = wakeHours.filter {
+        duration(bedtime, it) in MIN_SLEEP_HOURS..MAX_SLEEP_HOURS
+    }
+
+    /** [wake] when it fits [bedtime], otherwise the closest hour that does. */
+    fun coerceWake(bedtime: Int, wake: Int): Int {
+        val options = wakeOptions(bedtime)
+        return if (wake in options) wake else options.minBy { kotlin.math.abs(it - wake) }
+    }
+
+    private const val HOURS_PER_DAY = 24
+    private const val FIRST_HOUR = 0
+    private const val LAST_HOUR = 23
+    private const val EARLIEST_BEDTIME = 18
+    private const val LATEST_BEDTIME = 4
+    private const val EARLIEST_WAKE = 3
+    private const val LATEST_WAKE = 12
+}

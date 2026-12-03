@@ -31,6 +31,7 @@ import app.openhealth.ui.components.OhButton
 import app.openhealth.ui.components.OhButtonSize
 import app.openhealth.ui.components.OhButtonVariant
 import app.openhealth.ui.components.OhCard
+import app.openhealth.ui.components.OhDialog
 import app.openhealth.ui.components.OhInsetGroup
 import app.openhealth.ui.components.OhRow
 import app.openhealth.ui.components.OhTextField
@@ -68,13 +69,6 @@ fun SyncScreen(
     ) {
         OhPageHeader(title = stringResource(R.string.sync_title), onBack = onBack)
         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            Text(
-                text = stringResource(R.string.sync_intro),
-                style = OhTheme.type.body.copy(textDirection = ohBlockDirection()),
-                color = OhTheme.colors.label2,
-                textAlign = TextAlign.Start,
-            )
-            Spacer(Modifier.height(OhTheme.space.s5))
             if (!state.paired) {
                 UnpairedSection(
                     url = url,
@@ -102,14 +96,7 @@ fun SyncScreen(
                     Spacer(Modifier.height(OhTheme.space.s3))
                 }
             }
-            Spacer(Modifier.height(OhTheme.space.s6))
-            Text(
-                text = stringResource(R.string.sync_optional_note),
-                style = OhTheme.type.footnote.copy(textDirection = ohBlockDirection()),
-                color = OhTheme.colors.labelDim,
-                textAlign = TextAlign.Start,
-            )
-            Spacer(Modifier.height(OhTheme.space.s6))
+            Spacer(Modifier.height(OhTheme.space.s8))
         }
     }
 }
@@ -127,7 +114,6 @@ private fun UnpairedSection(
     OhInsetGroup {
         OhRow(
             title = stringResource(R.string.sync_server_label),
-            subtitle = stringResource(R.string.sync_server_body),
             leadingIcon = OhIcons.refresh,
         )
     }
@@ -162,6 +148,7 @@ private fun UnpairedSection(
 
 @Composable
 private fun PairedSection(state: SyncModel, onSyncNow: () -> Unit, onDisconnect: () -> Unit) {
+    var confirming by rememberSaveable { mutableStateOf(false) }
     OhInsetGroup {
         OhRow(
             title = stringResource(R.string.sync_server_label),
@@ -222,12 +209,26 @@ private fun PairedSection(state: SyncModel, onSyncNow: () -> Unit, onDisconnect:
         )
         OhButton(
             text = stringResource(R.string.sync_disconnect),
-            onClick = onDisconnect,
+            onClick = { confirming = true },
             variant = OhButtonVariant.Secondary,
             enabled = !state.busy,
             modifier = Modifier.weight(1f),
         )
     }
+    OhDialog(
+        visible = confirming,
+        onDismiss = { confirming = false },
+        title = stringResource(R.string.sync_disconnect_title),
+        message = stringResource(R.string.sync_disconnect_body),
+        primaryLabel = stringResource(R.string.sync_disconnect),
+        cancelLabel = stringResource(R.string.sync_disconnect_keep),
+        destructive = true,
+        onPrimary = {
+            confirming = false
+            onDisconnect()
+        },
+        onCancel = { confirming = false },
+    )
 }
 
 @Composable
@@ -241,11 +242,6 @@ private fun ConflictCard(
             text = entityLabel(conflict.entity),
             style = OhTheme.type.title3,
             color = OhTheme.colors.label,
-        )
-        Text(
-            text = stringResource(R.string.sync_conflict_reason),
-            style = OhTheme.type.caption,
-            color = OhTheme.colors.label2,
         )
         Spacer(Modifier.height(OhTheme.space.s3))
         Row(

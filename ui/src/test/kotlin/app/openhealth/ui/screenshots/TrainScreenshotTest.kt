@@ -185,7 +185,6 @@ class TrainScreenshotTest {
             ),
         ),
         openSession = OpenSessionCard("s2", "Leg day", 0L, 4),
-        demo = false,
     )
 
     private val live = LiveSessionModel(

@@ -268,12 +268,6 @@ fun AddReadingSheet(
             onValueChange = { note = it },
             placeholder = stringResource(R.string.vitals_add_note),
         )
-        Spacer(Modifier.height(OhTheme.space.s3))
-        Text(
-            text = stringResource(R.string.vitals_add_reading_required),
-            style = OhTheme.type.caption,
-            color = OhTheme.colors.label2,
-        )
     }
 }
 
@@ -299,7 +293,6 @@ fun AddMeasurementSheet(
     var method by rememberSaveable(initialSite) {
         mutableStateOf(MeasurementMethod.MANUAL_ENTRY)
     }
-    val unit = stringResource(if (imperial) R.string.unit_in else R.string.unit_cm)
     val parsed = value.replace(',', '.').toDoubleOrNull()
     val canSave = parsed != null &&
         parsed > 0.0 &&
@@ -390,16 +383,6 @@ fun AddMeasurementSheet(
                 }
             }
         }
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = if (CompositionMeasure.fromType(choice) != null) {
-                stringResource(R.string.vitals_composition_body_fat) + " · %"
-            } else {
-                stringResource(R.string.vitals_add_measurement_hint, unit)
-            },
-            style = OhTheme.type.caption,
-            color = OhTheme.colors.label2,
-        )
     }
 }
 

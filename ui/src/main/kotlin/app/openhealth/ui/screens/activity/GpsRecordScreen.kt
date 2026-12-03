@@ -45,11 +45,6 @@ fun GpsRecordScreen(
     var type by rememberSaveable { mutableStateOf(ActivityType.RUN) }
     OhScreen(modifier = modifier) {
         OhPageHeader(title = stringResource(R.string.gps_title), onBack = onBack)
-        Text(
-            text = stringResource(R.string.gps_note),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
         if (recording == null) {
             OhSectionTitle(stringResource(R.string.gps_type))
             OhChipStrip {
@@ -65,12 +60,6 @@ fun GpsRecordScreen(
             OhButton(
                 text = stringResource(R.string.gps_start),
                 onClick = { onStart(type) },
-            )
-            Spacer(Modifier.height(OhTheme.space.s2))
-            Text(
-                text = stringResource(R.string.gps_permission),
-                style = OhTheme.type.caption,
-                color = OhTheme.colors.label3,
             )
             return@OhScreen
         }

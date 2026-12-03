@@ -215,11 +215,5 @@ fun PhotoCompareSheet(model: PhotoCompareModel, onDismiss: () -> Unit) {
         onCancel = onDismiss,
     ) {
         OhBeforeAfterSlider(model = model)
-        Spacer(Modifier.height(OhTheme.space.s3))
-        Text(
-            text = stringResource(R.string.vitals_photo_private),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
     }
 }

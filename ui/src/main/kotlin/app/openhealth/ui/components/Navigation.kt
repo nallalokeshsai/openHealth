@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -68,6 +71,9 @@ fun OhTopBar(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.barFill)
+            // The bar owns the status-bar band, so the fill is one surface from the top
+            // edge, and the wordmark never touches the system icons.
+            .windowInsetsPadding(WindowInsets.statusBars)
             .ohHairline(
                 color = colors.sepOp,
                 insetStart = OhTheme.space.none,
@@ -79,7 +85,7 @@ fun OhTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = dims.touchTarget)
-                .padding(horizontal = OhTheme.space.s6),
+                .padding(horizontal = OhTheme.space.s6, vertical = OhTheme.space.s5),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val leadingInteraction = rememberInteraction()

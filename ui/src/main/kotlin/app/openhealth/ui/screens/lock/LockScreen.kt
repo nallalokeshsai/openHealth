@@ -73,12 +73,6 @@ fun LockScreen(
             style = OhTheme.type.title3.copy(fontWeight = OhWeight.semibold),
             color = OhTheme.colors.label,
         )
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = stringResource(R.string.lock_body),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
         if (message != null && message != LockMessage.NONE) {
             Spacer(Modifier.height(OhTheme.space.s5))
             Text(
@@ -87,7 +81,7 @@ fun LockScreen(
                         LockMessage.NO_ENROLMENT -> R.string.lock_no_enrolment
                         LockMessage.LOCKED_OUT -> R.string.lock_locked_out
                         LockMessage.CANCELLED -> R.string.lock_cancelled
-                        LockMessage.NONE -> R.string.lock_body
+                        LockMessage.NONE -> R.string.lock_title
                     },
                 ),
                 style = OhTheme.type.footnote,

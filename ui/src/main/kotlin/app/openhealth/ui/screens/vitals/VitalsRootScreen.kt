@@ -39,6 +39,7 @@ import app.openhealth.core.observation.ObservationType
 import app.openhealth.core.vitals.RangePosition
 import app.openhealth.ui.R
 import app.openhealth.ui.body.OhBodyMap
+import app.openhealth.ui.body.OhBodyMapTable
 import app.openhealth.ui.body.measurementSiteLabel
 import app.openhealth.ui.components.OhButton
 import app.openhealth.ui.components.OhButtonVariant
@@ -113,28 +114,6 @@ fun VitalsRootScreen(
                 .padding(top = OhTheme.space.s6)
                 .semantics { heading() },
         )
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = stringResource(R.string.vitals_subtitle),
-            style = OhTheme.type.subhead,
-            color = OhTheme.colors.label2,
-        )
-        if (model.demo) {
-            Spacer(Modifier.height(OhTheme.space.s2))
-            Text(
-                text = stringResource(R.string.vitals_demo),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-        }
-        if (model.weightNeutral) {
-            Spacer(Modifier.height(OhTheme.space.s3))
-            Text(
-                text = stringResource(R.string.vitals_weight_neutral_note),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
-        }
         if (!model.bodyModuleOn) {
             Spacer(Modifier.height(OhTheme.space.s3))
             Text(
@@ -212,13 +191,11 @@ fun VitalsRootScreen(
             OhInsetGroup {
                 OhRow(
                     title = stringResource(R.string.vitals_csv_export),
-                    subtitle = stringResource(R.string.vitals_csv_export_body),
                     leadingIcon = OhObjectIcons.file,
                     onClick = onExportCsv,
                 )
                 OhRow(
                     title = stringResource(R.string.vitals_csv_import),
-                    subtitle = stringResource(R.string.vitals_csv_import_body),
                     leadingIcon = OhObjectIcons.file,
                     onClick = onImportCsv,
                 )
@@ -278,11 +255,6 @@ fun VitalsRootScreen(
                 cancelLabel = stringResource(R.string.vitals_table_close),
                 onCancel = { photoSheet = null },
             ) {
-                Text(
-                    text = stringResource(R.string.vitals_photo_private),
-                    style = OhTheme.type.footnote,
-                    color = OhTheme.colors.label2,
-                )
                 photo.provenance?.let { source ->
                     Spacer(Modifier.height(OhTheme.space.s2))
                     OhRow(
@@ -489,6 +461,7 @@ private fun BodyModelCard(
     geometry: app.openhealth.ui.body.BodyGeometry? = null,
 ) {
     var showFat by rememberSaveable { mutableStateOf(true) }
+    var showTable by rememberSaveable { mutableStateOf(false) }
     var scrub by rememberSaveable { mutableStateOf(1f) }
     OhCard {
         OhCardHeader(
@@ -531,8 +504,15 @@ private fun BodyModelCard(
             descriptionOverride = stringResource(R.string.vitals_body_model_desc),
             geometry = geometry,
             synchronousLayers = synchronousLayers,
+            onShowTable = { showTable = true },
         )
-        Spacer(Modifier.height(OhTheme.space.s4))
+        Spacer(Modifier.height(OhTheme.space.s3))
+        OhRow(
+            title = stringResource(R.string.body_map_show_table),
+            onClick = { showTable = true },
+            showChevron = true,
+        )
+        Spacer(Modifier.height(OhTheme.space.s3))
         OhChipStrip {
             if (model.current.adipose != null) {
                 OhChip(
@@ -544,12 +524,6 @@ private fun BodyModelCard(
             }
         }
         if (model.current.adipose != null && showFat) {
-            Spacer(Modifier.height(OhTheme.space.s1))
-            Text(
-                text = stringResource(R.string.vitals_body_estimate),
-                style = OhTheme.type.footnote,
-                color = OhTheme.colors.label2,
-            )
             model.fatMethod?.let { method ->
                 Spacer(Modifier.height(OhTheme.space.s0))
                 Text(
@@ -584,6 +558,15 @@ private fun BodyModelCard(
                 onValueChange = { scrub = it },
                 contentDescription = stringResource(R.string.vitals_body_before_after),
             )
+        }
+    }
+    model?.let { figure ->
+        OhModalSheet(
+            visible = showTable,
+            onDismiss = { showTable = false },
+            title = stringResource(R.string.body_map_table_title),
+        ) {
+            OhBodyMapTable(model = figure.current)
         }
     }
 }
@@ -790,7 +773,6 @@ private fun PhotosCard(
         )
         OhRow(
             title = stringResource(R.string.vitals_photos_export),
-            subtitle = stringResource(R.string.vitals_photos_export_body),
             trailing = {
                 OhSwitch(checked = photosInExport, onCheckedChange = onPhotosInExport)
             },
@@ -819,12 +801,6 @@ private fun PhotosCard(
             }
             Spacer(Modifier.height(OhTheme.dims.photoGridGap))
         }
-        Spacer(Modifier.height(OhTheme.space.s1))
-        Text(
-            text = stringResource(R.string.vitals_photo_private),
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
         Spacer(Modifier.height(OhTheme.space.s3))
         OhButton(
             text = stringResource(R.string.vitals_photos_add),

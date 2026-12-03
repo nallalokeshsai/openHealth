@@ -69,6 +69,7 @@ fun OhPageHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifie
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
+            .padding(top = OhTheme.space.s7)
             // A minimum, not a fixed height: at 200 % text the title wraps to two or
             // three lines, and a fixed 44 dp header would clip it (`DESIGN.md` §11.1).
             .heightIn(min = OhTheme.dims.touchTarget),

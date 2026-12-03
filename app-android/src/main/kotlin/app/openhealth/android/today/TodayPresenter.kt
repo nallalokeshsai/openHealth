@@ -156,7 +156,6 @@ class TodayPresenter(
                 ?: app.openhealth.core.preferences.UnitSystem.METRIC,
             readinessScore = readiness?.score,
             modules = preferences.modules,
-            demo = preferences.demo,
             bodyMap = null,
             readiness = readiness,
             week = week(date),

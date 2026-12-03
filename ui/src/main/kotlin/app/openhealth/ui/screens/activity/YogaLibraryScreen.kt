@@ -18,6 +18,7 @@ import app.openhealth.ui.R
 import app.openhealth.ui.body.BodyMapModel
 import app.openhealth.ui.body.BodyMapVariant
 import app.openhealth.ui.body.OhBodyMap
+import app.openhealth.ui.body.PlanWindow
 import app.openhealth.ui.components.OhCard
 import app.openhealth.ui.components.OhInsetGroup
 import app.openhealth.ui.components.OhMediaRow
@@ -47,17 +48,12 @@ fun YogaLibraryScreen(
         if (model.moduleOff) {
             OhCard {
                 OhEmptyState(
-                    title = stringResource(R.string.activity_module_off),
+                    title = stringResource(R.string.yoga_module_off),
                     body = stringResource(R.string.yoga_module_off_body),
                 )
             }
             return@OhScreen
         }
-        Text(
-            text = model.note,
-            style = OhTheme.type.footnote,
-            color = OhTheme.colors.label2,
-        )
         if (model.weekMinutes > 0 || model.streakDays > 0) {
             Text(
                 text = listOf(
@@ -85,6 +81,7 @@ fun YogaLibraryScreen(
                             model = BodyMapModel.plan(
                                 sex = app.openhealth.core.body.BodySex.MALE,
                                 coverage = yogaCoverage(flow.primaryMuscles, flow.secondaryMuscles),
+                                window = PlanWindow.SESSION,
                             ),
                             variant = BodyMapVariant.MINI,
                         )
@@ -133,6 +130,7 @@ fun YogaLibraryScreen(
                 model = BodyMapModel.plan(
                     sex = app.openhealth.core.body.BodySex.MALE,
                     coverage = yogaCoverage(pose.primaryMuscles, pose.secondaryMuscles),
+                    window = PlanWindow.SESSION,
                 ),
                 variant = BodyMapVariant.MINI,
             )

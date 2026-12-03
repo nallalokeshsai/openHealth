@@ -161,7 +161,6 @@ class VitalsScreenshotTest {
                 bodyModuleOn = true,
                 vitalsModuleOn = true,
                 weightNeutral = false,
-                demo = false,
             )
         }
         val points = (0 until 12).map {
@@ -330,7 +329,6 @@ class VitalsScreenshotTest {
             bodyModuleOn = true,
             vitalsModuleOn = true,
             weightNeutral = weightNeutral,
-            demo = false,
         )
     }
 
